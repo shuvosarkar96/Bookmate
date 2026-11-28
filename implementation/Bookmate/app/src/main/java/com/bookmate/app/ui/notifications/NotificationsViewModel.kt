@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookmate.app.R
+import com.bookmate.app.util.failureMessageRes
 import com.bookmate.app.domain.model.AppNotification
 import com.bookmate.app.domain.repository.NotificationRepository
 import com.bookmate.app.domain.repository.SubscriptionRepository
@@ -37,7 +38,7 @@ class NotificationsViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = it.items.isEmpty(), errorRes = null) }
             var list = notificationRepository.getNotifications().getOrNull()
             if (list == null) {
-                _uiState.update { it.copy(isLoading = false, errorRes = R.string.error_unknown) }
+                _uiState.update { it.copy(isLoading = false, errorRes = failureMessageRes()) }
                 return@launch
             }
             val subscription = subscriptionRepository.getMySubscription().getOrNull()

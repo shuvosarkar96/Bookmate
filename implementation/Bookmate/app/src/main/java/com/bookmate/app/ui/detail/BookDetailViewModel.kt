@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookmate.app.R
+import com.bookmate.app.util.failureMessageRes
 import com.bookmate.app.domain.ai.AiChatSession
 import com.bookmate.app.domain.ai.ChatAction
 import com.bookmate.app.domain.ai.ChatContext
@@ -71,7 +72,7 @@ class BookDetailViewModel @Inject constructor(
                     }
                 }
                 .onFailure {
-                    _uiState.update { it.copy(isLoading = false, errorRes = R.string.error_unknown) }
+                    _uiState.update { it.copy(isLoading = false, errorRes = failureMessageRes()) }
                 }
         }
     }

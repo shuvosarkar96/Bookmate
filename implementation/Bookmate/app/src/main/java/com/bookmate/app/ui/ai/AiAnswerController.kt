@@ -70,7 +70,7 @@ class AiAnswerController(
                 return@launch
             }
             if (!usage.tryConsume(uid)) {
-                _state.value = AiAnswerState.Error(AiError.LIMIT)
+                _state.value = AiAnswerState.Error(AiError.DAILY_CAP)
                 return@launch
             }
             val text = StringBuilder()

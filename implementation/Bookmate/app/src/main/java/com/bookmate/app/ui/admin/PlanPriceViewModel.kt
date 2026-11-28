@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookmate.app.R
+import com.bookmate.app.util.failureMessageRes
 import com.bookmate.app.domain.repository.AdminRepository
 import com.bookmate.app.domain.repository.SubscriptionRepository
 import com.bookmate.app.util.parsePlanPrice
@@ -44,7 +45,7 @@ class PlanPriceViewModel @Inject constructor(
                     }
                 }
                 .onFailure {
-                    _uiState.update { it.copy(isLoading = false, errorRes = R.string.error_unknown) }
+                    _uiState.update { it.copy(isLoading = false, errorRes = failureMessageRes()) }
                 }
         }
     }
@@ -71,7 +72,7 @@ class PlanPriceViewModel @Inject constructor(
                     }
                 }
                 .onFailure {
-                    _uiState.update { it.copy(isSaving = false, errorRes = R.string.error_unknown) }
+                    _uiState.update { it.copy(isSaving = false, errorRes = failureMessageRes()) }
                 }
         }
     }

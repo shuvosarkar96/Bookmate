@@ -1,0 +1,191 @@
+import { describe, test, before, beforeEach, after } from "node:test";
+import { readFileSync } from "node:fs";
+import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, Timestamp } from "firebase/firestore";
+
+const days = (n) => Timestamp.fromMillis(Date.now() + n * 86400000);
+
+describe("firestore.rules", () => {
+  let env;
+  const as = (uid) => env.authenticatedContext(uid).firestore();
+  const anon = () => env.unauthenticatedContext().firestore();
+  const userDoc = (role, name) => ({ role, name, favoriteGenres: [], onboardingDone: true });
+
+  before(async () => {
+    env = await initializeTestEnvironment({
+      projectId: "demo-bookmate",
+      firestore: { rules: readFileSync(new URL("../firestore.rules", import.meta.url), "utf8") },
+    });
+  });
+
+  after(async () => { await env.cleanup(); });
+
+  beforeEach(async () => {
+    await env.clearFirestore();
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, "users/admin1"), userDoc("admin", "Admin"));
+      for (const u of ["m1", "m2", "sub1", "exp1", "stat1"]) {
+        await setDoc(doc(db, "users/" + u), userDoc("member", u));
+      }
+      await setDoc(doc(db, "books/free1"), { title: "Free book", accessType: "free" });
+      await setDoc(doc(db, "books/prem1"), { title: "Premium book", accessType: "premium" });
+      for (const b of ["free1", "prem1"]) {
+        await setDoc(doc(db, "books/" + b + "/chapters/c1"), { title: "Ch 1", text: "text" });
+        await setDoc(doc(db, "books/" + b + "/extras/summary"), { text: "summary" });
+      }
+      await setDoc(doc(db, "subscriptions/sub1"), { userId: "sub1", startedBy: "member", status: "active", endDate: days(10) });
+      await setDoc(doc(db, "subscriptions/exp1"), { userId: "exp1", startedBy: "member", status: "active", endDate: days(-1) });
+      await setDoc(doc(db, "subscriptions/stat1"), { userId: "stat1", startedBy: "member", status: "expired", endDate: days(10) });
+      await setDoc(doc(db, "users/m1/notifications/n1"), { type: "subscription_ending", endDate: days(3), createdAt: days(0), read: false });
+      await setDoc(doc(db, "users/m1/readingProgress/free1"), { chapterIndex: 0 });
+      await setDoc(doc(db, "users/m1/savedBooks/free1"), { bookId: "free1" });
+      await setDoc(doc(db, "config/plan"), { name: "Bookmate Premium", price: 5000 });
+    });
+  });
+
+  describe("signed-out user", () => {
+    test("cannot read a book", async () => { await assertFails(getDoc(doc(anon(), "books/free1"))); });
+    test("cannot read a user profile", async () => { await assertFails(getDoc(doc(anon(), "users/m1"))); });
+    test("cannot read config", async () => { await assertFails(getDoc(doc(anon(), "config/plan"))); });
+  });
+
+  describe("books", () => {
+    test("Member can read a book", async () => { await assertSucceeds(getDoc(doc(as("m1"), "books/prem1"))); });
+    test("Member cannot create a book", async () => {
+      await assertFails(setDoc(doc(as("m1"), "books/new1"), { title: "X", accessType: "free" }));
+    });
+    test("Member cannot edit a book", async () => {
+      await assertFails(updateDoc(doc(as("m1"), "books/free1"), { title: "Hacked" }));
+    });
+    test("Member cannot delete a book", async () => { await assertFails(deleteDoc(doc(as("m1"), "books/free1"))); });
+    test("Admin can create a book", async () => {
+      await assertSucceeds(setDoc(doc(as("admin1"), "books/new1"), { title: "X", accessType: "free" }));
+    });
+  });
+
+  describe("chapters and extras (text access)", () => {
+    test("Member can read a free chapter", async () => { await assertSucceeds(getDoc(doc(as("m1"), "books/free1/chapters/c1"))); });
+    test("Member can read free-book extras", async () => { await assertSucceeds(getDoc(doc(as("m1"), "books/free1/extras/summary"))); });
+    test("Member without subscription cannot read a premium chapter", async () => {
+      await assertFails(getDoc(doc(as("m1"), "books/prem1/chapters/c1")));
+    });
+    test("Member without subscription cannot read premium extras", async () => {
+      await assertFails(getDoc(doc(as("m1"), "books/prem1/extras/summary")));
+    });
+    test("Member with active subscription can read a premium chapter", async () => {
+      await assertSucceeds(getDoc(doc(as("sub1"), "books/prem1/chapters/c1")));
+    });
+    test("Member with active subscription can read premium extras", async () => {
+      await assertSucceeds(getDoc(doc(as("sub1"), "books/prem1/extras/summary")));
+    });
+    test("Member with expired end date cannot read a premium chapter", async () => {
+      await assertFails(getDoc(doc(as("exp1"), "books/prem1/chapters/c1")));
+    });
+    test("Member with status 'expired' cannot read a premium chapter", async () => {
+      await assertFails(getDoc(doc(as("stat1"), "books/prem1/chapters/c1")));
+    });
+    test("Admin can read a premium chapter", async () => { await assertSucceeds(getDoc(doc(as("admin1"), "books/prem1/chapters/c1"))); });
+    test("Member cannot write a chapter", async () => {
+      await assertFails(setDoc(doc(as("sub1"), "books/free1/chapters/c2"), { title: "X", text: "y" }));
+    });
+    test("Member cannot write extras", async () => {
+      await assertFails(setDoc(doc(as("sub1"), "books/free1/extras/summary"), { text: "hacked" }));
+    });
+    test("Admin can write a chapter", async () => {
+      await assertSucceeds(setDoc(doc(as("admin1"), "books/free1/chapters/c2"), { title: "X", text: "y" }));
+    });
+  });
+
+  describe("subscriptions", () => {
+    test("Member can read own subscription", async () => { await assertSucceeds(getDoc(doc(as("sub1"), "subscriptions/sub1"))); });
+    test("Member cannot read another subscription", async () => { await assertFails(getDoc(doc(as("m1"), "subscriptions/sub1"))); });
+    test("Admin can read any subscription", async () => { await assertSucceeds(getDoc(doc(as("admin1"), "subscriptions/sub1"))); });
+    test("Member can create own valid subscription", async () => {
+      await assertSucceeds(setDoc(doc(as("m1"), "subscriptions/m1"),
+        { userId: "m1", startedBy: "member", status: "active", endDate: days(30) }));
+    });
+    test("Member can renew own expired subscription", async () => {
+      await assertSucceeds(setDoc(doc(as("exp1"), "subscriptions/exp1"),
+        { userId: "exp1", startedBy: "member", status: "active", endDate: days(30) }));
+    });
+    test("Member cannot create a subscription ending after 65 days", async () => {
+      await assertFails(setDoc(doc(as("m1"), "subscriptions/m1"),
+        { userId: "m1", startedBy: "member", status: "active", endDate: days(100) }));
+    });
+    test("Member cannot create a subscription with another userId", async () => {
+      await assertFails(setDoc(doc(as("m1"), "subscriptions/m1"),
+        { userId: "m2", startedBy: "member", status: "active", endDate: days(30) }));
+    });
+    test("Member cannot create a subscription marked startedBy admin", async () => {
+      await assertFails(setDoc(doc(as("m1"), "subscriptions/m1"),
+        { userId: "m1", startedBy: "admin", status: "active", endDate: days(30) }));
+    });
+    test("Member cannot write another user's subscription", async () => {
+      await assertFails(setDoc(doc(as("m1"), "subscriptions/m2"),
+        { userId: "m2", startedBy: "member", status: "active", endDate: days(30) }));
+    });
+    test("Admin can write any subscription", async () => {
+      await assertSucceeds(setDoc(doc(as("admin1"), "subscriptions/m2"),
+        { userId: "m2", startedBy: "admin", status: "active", endDate: days(90) }));
+    });
+  });
+
+  describe("users", () => {
+    test("owner can read own profile", async () => { await assertSucceeds(getDoc(doc(as("m1"), "users/m1"))); });
+    test("Member cannot read another profile", async () => { await assertFails(getDoc(doc(as("m1"), "users/m2"))); });
+    test("Admin can read any profile", async () => { await assertSucceeds(getDoc(doc(as("admin1"), "users/m1"))); });
+    test("owner can update own name", async () => { await assertSucceeds(updateDoc(doc(as("m1"), "users/m1"), { name: "New name" })); });
+    test("owner cannot change own role", async () => { await assertFails(updateDoc(doc(as("m1"), "users/m1"), { role: "admin" })); });
+    test("owner cannot change role together with name", async () => {
+      await assertFails(updateDoc(doc(as("m1"), "users/m1"), { name: "X", role: "admin" }));
+    });
+    test("another Member cannot update a profile", async () => { await assertFails(updateDoc(doc(as("m2"), "users/m1"), { name: "X" })); });
+    test("new user can create own profile as member", async () => {
+      await assertSucceeds(setDoc(doc(as("new1"), "users/new1"), userDoc("member", "New")));
+    });
+    test("new user cannot create own profile as admin", async () => {
+      await assertFails(setDoc(doc(as("new1"), "users/new1"), userDoc("admin", "New")));
+    });
+    test("owner cannot delete own profile", async () => { await assertFails(deleteDoc(doc(as("m1"), "users/m1"))); });
+  });
+
+  describe("notifications", () => {
+    test("owner can read own notification", async () => { await assertSucceeds(getDoc(doc(as("m1"), "users/m1/notifications/n1"))); });
+    test("another Member cannot read it", async () => { await assertFails(getDoc(doc(as("m2"), "users/m1/notifications/n1"))); });
+    test("owner can mark it read", async () => { await assertSucceeds(updateDoc(doc(as("m1"), "users/m1/notifications/n1"), { read: true })); });
+    test("owner cannot change another field", async () => {
+      await assertFails(updateDoc(doc(as("m1"), "users/m1/notifications/n1"), { type: "subscription_ended" }));
+    });
+    test("owner can delete own notification", async () => { await assertSucceeds(deleteDoc(doc(as("m1"), "users/m1/notifications/n1"))); });
+    test("owner can create own notification", async () => {
+      await assertSucceeds(setDoc(doc(as("m1"), "users/m1/notifications/n2"),
+        { type: "subscription_ended", endDate: days(-1), createdAt: days(0), read: false }));
+    });
+    test("another Member cannot create a notification for someone else", async () => {
+      await assertFails(setDoc(doc(as("m2"), "users/m1/notifications/n3"),
+        { type: "subscription_ended", endDate: days(-1), createdAt: days(0), read: false }));
+    });
+    test("Admin can create a notification for a Member", async () => {
+      await assertSucceeds(setDoc(doc(as("admin1"), "users/m1/notifications/n4"),
+        { type: "subscription_ending", endDate: days(3), createdAt: days(0), read: false }));
+    });
+  });
+
+  describe("reading progress and saved books", () => {
+    test("owner can write own progress", async () => {
+      await assertSucceeds(setDoc(doc(as("m1"), "users/m1/readingProgress/prem1"), { chapterIndex: 2 }));
+    });
+    test("another Member cannot read progress", async () => { await assertFails(getDoc(doc(as("m2"), "users/m1/readingProgress/free1"))); });
+    test("another Member cannot write saved books", async () => {
+      await assertFails(setDoc(doc(as("m2"), "users/m1/savedBooks/prem1"), { bookId: "prem1" }));
+    });
+    test("owner can read own saved books", async () => { await assertSucceeds(getDoc(doc(as("m1"), "users/m1/savedBooks/free1"))); });
+  });
+
+  describe("config", () => {
+    test("Member can read config", async () => { await assertSucceeds(getDoc(doc(as("m1"), "config/plan"))); });
+    test("Member cannot write config", async () => { await assertFails(updateDoc(doc(as("m1"), "config/plan"), { price: 1 })); });
+    test("Admin can write config", async () => { await assertSucceeds(updateDoc(doc(as("admin1"), "config/plan"), { price: 6000 })); });
+  });
+});

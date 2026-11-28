@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookmate.app.R
+import com.bookmate.app.util.failureMessageRes
 import com.bookmate.app.domain.model.MyBooks
 import com.bookmate.app.domain.usecase.GetMyBooks
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -42,7 +43,7 @@ class MyBooksViewModel @Inject constructor(
                 onFailure = {
                     // Keep the lists that are already shown; only an empty screen shows the error.
                     _uiState.update {
-                        it.copy(isLoading = false, errorRes = if (it.books == null) R.string.error_unknown else null)
+                        it.copy(isLoading = false, errorRes = if (it.books == null) failureMessageRes() else null)
                     }
                 }
             )

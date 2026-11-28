@@ -47,7 +47,7 @@ class AiAnswerControllerTest {
         var called = false
         val controller = controller(CountingUsage(left = 0))
         controller.run { called = true; flowOf("x") }
-        assertEquals(AiAnswerState.Error(AiError.LIMIT), controller.state.value)
+        assertEquals(AiAnswerState.Error(AiError.DAILY_CAP), controller.state.value)
         assertFalse(called)
     }
 

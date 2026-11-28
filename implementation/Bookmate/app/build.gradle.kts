@@ -69,6 +69,10 @@ dependencies {
     implementation(libs.firebase.ai)
     debugImplementation(libs.firebase.appcheck.debug)
 
+    implementation(libs.retrofit)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.play.services.code.scanner)
+
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

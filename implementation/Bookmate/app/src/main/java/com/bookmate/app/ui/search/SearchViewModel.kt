@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookmate.app.R
+import com.bookmate.app.util.failureMessageRes
 import com.bookmate.app.domain.model.AccessType
 import com.bookmate.app.domain.model.Book
 import com.bookmate.app.domain.repository.BookRepository
@@ -50,7 +51,7 @@ class SearchViewModel @Inject constructor(
                     updateFiltered { it.copy(isLoading = false, genres = genres) }
                 }
                 .onFailure {
-                    _uiState.update { it.copy(isLoading = false, errorRes = R.string.error_unknown) }
+                    _uiState.update { it.copy(isLoading = false, errorRes = failureMessageRes()) }
                 }
         }
     }

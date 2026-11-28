@@ -1,0 +1,13 @@
+{
+  "name": "bookmate-rules-tests",
+  "private": true,
+  "type": "module",
+  "description": "Automated tests for firestore.rules (run against the local Firestore emulator).",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-bookmate \"node --test\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.4.0"
+  }
+}
