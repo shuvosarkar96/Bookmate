@@ -3,11 +3,12 @@
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 1.0 | 2026-11 | Project team | First version, 61 test cases |
+| 1.1 | 2026-11 | Project team | Aligned with SRS 1.1: loan test cases removed, TC-62 to TC-74 added for FR-48 to FR-60, automated tests added |
 
 ## 1. Purpose and Scope
-This plan describes how the team checks that Bookmate meets the SRS. It defines test levels, environment, data, roles, rules for bugs, and one test case for every requirement (TC-01 to TC-61, as reserved in the RTM).
+This plan describes how the team checks that Bookmate meets the SRS. It defines test levels, environment, data, roles, rules for bugs, and one test case for every requirement (TC-01 to TC-74, as reserved in the RTM). Test cases of removed requirements stay as marked rows so that the IDs do not change.
 
-**In scope:** all functional requirements (FR-01 to FR-47) and non-functional requirements (NFR-01 to NFR-14) on Android.
+**In scope:** all functional requirements (FR-01 to FR-60, except the 10 removed in 1.1) and non-functional requirements (NFR-01 to NFR-14) on Android.
 
 **Out of scope:** iOS, load testing with many users, penetration testing, a full accessibility audit, and automatic scoring of AI answer quality (AI answers are checked by sampling, section 8).
 
@@ -15,9 +16,9 @@ This plan describes how the team checks that Bookmate meets the SRS. It defines 
 
 | Level | What is tested | Tool | Owner |
 |---|---|---|---|
-| Unit (U) | Use cases, ViewModels, TextSelector, PromptBuilder, recommendation checks, loan rules | JUnit and a mocking library | Shuvo, each developer for own code |
-| Emulator (E) | Firestore security rules and the borrow and return transactions | Firebase Local Emulator Suite | Sudipta |
-| UI (UI) | Key flows: login, search, borrow, Reader AI sheet | Compose UI tests (optional, if time allows) | Shuvo |
+| Unit (U) | Use cases, ViewModels, TextSelector, PromptBuilder, recommendation checks, subscription rules (active status, end date, renew) | JUnit and a mocking library | Shuvo, each developer for own code (216 automated tests) |
+| Emulator (E) | Firestore security rules, including the Premium text lock and the subscription write limits (55 automated tests) | Firebase Local Emulator Suite, Node test runner | Sudipta |
+| UI (UI) | Key flows: login, search, subscribe, Reader AI sheet | Compose UI tests (optional, if time allows) | Shuvo |
 | Manual (M) | All screens and flows on a real phone and the emulator | Test cases in section 9 | Nafis, all members |
 | Review (R) | Code, repository, and documents against the Project Standards | Checklist | Nafis, Shuvo |
 | Acceptance | One full demo scenario before submission | Section 7 | Whole team |
@@ -35,10 +36,10 @@ Each developer also tests their own work before opening a pull request (Project 
 **Accounts**
 | Account | Purpose |
 |---|---|
-| Admin | Admin tests |
-| Member A (new) | Registration, onboarding, first borrow |
-| Member B (3 active loans) | Loan limit (DA-01), renew |
-| Member C (one overdue loan) | Borrow blocked by overdue loan |
+| Admin | Admin tests, plan price, Member subscriptions |
+| Member A (new, no subscription) | Registration, onboarding, Free books, locked Premium books, first subscription |
+| Member B (active subscription) | Premium reading, renew, Profile status |
+| Member C (expired subscription, end date in the past) | Premium locks again, progress and saved books stay |
 
 **Books**
 | Book | Purpose |
@@ -46,27 +47,26 @@ Each developer also tests their own work before opening a pull request (Project 
 | 2 or more public-domain books with full text and checked stored summaries | Reader, summaries, recap |
 | 1 book with full text and no stored summary | Live summary path |
 | 2 or more books with description only | Description-based summary (FR-29) |
-| 1 book with 0 available copies | Reserve, borrow blocked |
-| 1 book with 1 available copy | Last copy, return flow |
+| 1 Free book and 1 Premium book with full text | Free access and Premium lock (FR-48 to FR-51) |
+| 1 Premium book with description only | Locked book shows the description-based summary (FR-51) |
 
 ## 5. Roles
 
 | Person | Responsibility |
 |---|---|
 | Sadik Md Nafis | Owns this plan, runs manual and system tests, writes bug reports, updates the RTM results |
-| Karmaker Sudipta | Emulator tests for rules and transactions, test data and seed script |
+| Karmaker Sudipta | Emulator tests for the security rules (55 rules tests), test data and seed script |
 | Sarkar Shuvo | Unit tests for logic and AI parts, fixes critical bugs, approves the release |
 
 ## 6. Process Rules
 
 **Bug report (GitHub Issue):** title, requirement ID and test case ID, steps, expected result, actual result, device and Android version, screenshot.
 
-
 **Severity**
 | Level | Meaning | Example |
 |---|---|---|
-| Critical | Crash, data loss, security problem, or AI sends spoiler text | App crashes on login; Member sees another user's loans |
-| Major | A requirement does not work | Borrow does not reduce available copies |
+| Critical | Crash, data loss, security problem, or AI sends spoiler text | App crashes on login; a Member without a subscription can read Premium chapter text |
+| Major | A requirement does not work | Subscribing does not unlock Premium books |
 | Minor | Small visual or text problem | Label cut off |
 
 **Test rounds**
@@ -84,11 +84,12 @@ Each developer also tests their own work before opening a pull request (Project 
 
 ## 7. Acceptance Scenario (final demo)
 1. Register a new Member and pick genres.
-2. Search for a book, open it, and borrow it.
+2. Search for a book, open a Free book, and read it.
 3. Open a full-text book in the Reader and use the AI button for a recap.
 4. Ask the AI a question and see the AI notice.
 5. Ask for a recommendation.
-6. Log in as Admin and record a return.
+6. Open a Premium book, see the lock card, subscribe with the Demo payment, and read the book.
+7. Log in as Admin, open the Member list, and extend or end a subscription.
 
 ## 8. AI Test Method
 - For each demo book, choose three reading positions (start, middle, near the end).
@@ -114,15 +115,14 @@ Type: **U** unit, **E** emulator, **UI** UI test, **M** manual, **R** review. Pr
 | TC-08 | FR-08 | Should | Open Home. | New and popular books are shown. | M |
 | TC-09 | FR-09 | Must | Open a book. | Cover or placeholder, title, author, genre, description, and availability are shown. | M |
 | TC-10 | FR-10 | Must | Search for text that matches nothing. | A clear "no result" message; no crash. | M, U |
-| TC-11 | FR-11 | Must | Borrow an available book as Member A. | A loan is created with due date 14 days later; available copies drop by 1; the book is in My Books. | M, E |
-| TC-12 | FR-12 | Should | Reserve the book with 0 copies. | A reservation with status waiting is created; My Books shows "In the queue". | M, E |
-| TC-13 | FR-13 | Should | Cancel the reservation. | Status becomes cancelled; it leaves the list. | M, E |
-| TC-14 | FR-14 | Must | Open My Books as Member B. | Current loans with due dates and reservations are shown. | M |
-
-| TC-15 | FR-15 | Should | Renew a loan; renew it a second time. | First renewal moves the due date by 14 days; the second is refused with a message. | M, E |
-| TC-16 | FR-16 | Could | Open the loan history after a return. | The returned loan appears. | M |
-| TC-17 | FR-17 | Could | Use a loan that is due soon (test dates). | A reminder notification appears; with reminders off, none appears. | M |
-| TC-18 | FR-18 | Must | Borrow a book with 0 copies; as Member B (3 loans) borrow another book; as Member C (overdue loan) borrow. | Each attempt is refused with a clear message; for 0 copies Reserve is offered. | M, E, U |
+| TC-11 | FR-11 | - | Removed in 1.1. | Loans and reservations are not part of the app. | - |
+| TC-12 | FR-12 | - | Removed in 1.1. | Loans and reservations are not part of the app. | - |
+| TC-13 | FR-13 | - | Removed in 1.1. | Loans and reservations are not part of the app. | - |
+| TC-14 | FR-14 | - | Removed in 1.1. | Loans and reservations are not part of the app. | - |
+| TC-15 | FR-15 | - | Removed in 1.1. | Loans and reservations are not part of the app. | - |
+| TC-16 | FR-16 | - | Removed in 1.1. | Loans and reservations are not part of the app. | - |
+| TC-17 | FR-17 | - | Removed in 1.1. | Loans and reservations are not part of the app. | - |
+| TC-18 | FR-18 | - | Removed in 1.1. | Loans and reservations are not part of the app. | - |
 | TC-19 | FR-19 | Could | Scan the barcode of a real book. | The ISBN is read. | M |
 | TC-20 | FR-20 | Could | Scan an ISBN in the catalog; one only online; one unknown. | Book Detail opens; external information shows; "Book not found" shows. | M |
 | TC-21 | FR-21 | Should | Open Home as a Member with favorite genres. | Recommended books match those genres. | M, U |
@@ -137,8 +137,8 @@ Type: **U** unit, **E** emulator, **UI** UI test, **M** manual, **R** review. Pr
 | TC-30 | FR-30 | Must | Watch an AI request; then turn the internet off and ask again. | A loading state shows; then a clear error message; the app stays usable. | M, U |
 | TC-31 | FR-31 | Must | As Admin add a complete book; add one without a title; add a duplicate ISBN. | The first is added; the others show an error and are not saved. | M, E |
 | TC-32 | FR-32 | Must | Edit a book, then remove another. | Members see the change. | M, E |
-| TC-33 | FR-33 | Must | Record a return; record a return for a book with a waiting reservation. | Loan returned, copies +1, loan count −1; with a reservation it becomes ready and a notification is created. | M, E |
-| TC-34 | FR-34 | Should | Open the Admin list of active loans and reservations. | All active loans and reservations are listed. | M |
+| TC-33 | FR-33 | - | Removed in 1.1. | Loans and reservations are not part of the app. | - |
+| TC-34 | FR-34 | - | Removed in 1.1. | Replaced by TC-73 (FR-59). | - |
 | TC-35 | FR-35 | Could | Fill book data by ISBN; try an unknown ISBN. | Fields are filled; a message for the unknown ISBN. | M |
 | TC-36 | FR-36 | Should | Open the Reader for a full-text book; change chapters. | Chapter text is shown and chapters can be changed. | M |
 | TC-37 | FR-37 | Should | Read to chapter 3, close the app, open it again. | Reading continues at the saved position. | M, U |
@@ -147,24 +147,36 @@ Type: **U** unit, **E** emulator, **UI** UI test, **M** manual, **R** review. Pr
 | TC-40 | FR-40 | Should | Ask the same question at two different positions. | The text sent matches each position (unit test) and the answers differ accordingly. | U, M |
 | TC-41 | FR-41 | Could | Ask for "Recap so far" at three positions (AI test method, section 8). | No event after the position is mentioned; the unit test shows no later paragraph in the prompt. | U, M |
 | TC-42 | FR-42 | Could | Open the profile after reading and finishing books. | Current book and finished count are correct. | M |
-
 | TC-43 | FR-43 | Should | Register a new Member; also try Skip. | Onboarding shows; chosen genres are saved; Skip works. | M |
 | TC-44 | FR-44 | Should | Save a book, then remove it from Saved. | It appears and disappears in the Saved list. | M |
 | TC-45 | FR-45 | Could | Mark a book finished. | It appears in Finished and the count updates. | M |
 | TC-46 | FR-46 | Should | In Settings change text size, switch reminders, open "How Bookmate AI works", log out. | Reader text size changes; the other actions work. | M |
-| TC-47 | FR-47 | Could | Open Notifications after a reminder and a "reservation ready". | Both appear and can be marked read. | M |
+| TC-47 | FR-47 | Could | Open Notifications after a subscription reminder (ending and ended). | Both appear and can be marked read. | M |
+| TC-62 | FR-48 | Must | Open a Free book and a Premium book as Member A, then as Member B. | Book Detail shows whether the Member can read the book: Read for Free books and for Member B; the lock state for Premium books as Member A. | M |
+| TC-63 | FR-49 | Must | As Member A open a Free book, read it, and use all AI options. | The Reader opens and all AI features work at no cost. | M |
+| TC-64 | FR-50 | Must | As Member A open a Premium book; then try to read its chapter text through the rules. | A lock card and a Subscribe button replace Read; the rules test shows the chapter text is refused. | M, E |
+| TC-65 | FR-51 | Should | As Member A open a locked Premium book and ask for a summary. | Only book information and a description-based summary with the AI notice are available; no chapter text is used. | M |
+| TC-66 | FR-52 | Must | Open the Subscription screen as Member A and as Member B. | The plan, price, 30-day period, and what it unlocks are shown; Member B also sees the status and end date. | M |
+| TC-67 | FR-53 | Must | As Member A subscribe through the checkout. | The screen is labelled "Demo payment" and has no card fields; after confirming, the status is active, the end date is 30 days later, and Premium books open. | M, E |
+| TC-68 | FR-54 | Must | Open a Premium book as Member C (end date in the past). | Premium books are locked again; reading progress and saved books are still there. | M, U, E |
+| TC-69 | FR-55 | Should | As Member B subscribe again before the end date. | The new 30 days are added after the current end date. | M, U |
+| TC-70 | FR-56 | Should | Open the Profile as Member A, B, and C. | The subscription status shows: none, active with end date, ended. | M |
+| TC-71 | FR-57 | Could | Open the app with a subscription that ends soon (test dates). | A reminder is shown in Notifications. | M |
+| TC-72 | FR-58 | Should | As Admin change the plan price; then open the Subscription screen as a Member; try the same change as a Member. | The new price is shown; the Member change is refused. | M, E |
+| TC-73 | FR-59 | Should | As Admin open the Member list with subscription status. | Members are listed with their status. | M |
+| TC-74 | FR-60 | Should | As Admin activate, extend, and end the subscription of a Member. | Status and end date change, and the Member Premium access changes with them. | M, E |
 
 ### 9.2 Non-Functional
 
 | ID | Req | Priority | Test | Expected result | Type |
 |---|---|---|---|---|---|
-| TC-48 | NFR-01 | Should | Let three people who did not build the app search for a book, borrow it, and ask the AI, without help. Note where they get stuck. | All three finish; problems are listed as Minor or Major bugs. | M |
+| TC-48 | NFR-01 | Should | Let three people who did not build the app search for a book, open a Free book, and ask the AI, without help. Note where they get stuck. | All three finish; problems are listed as Minor or Major bugs. | M |
 | TC-49 | NFR-02 | Should | Run a search five times on a normal connection. | Results appear within 3 seconds (target). | M |
 | TC-50 | NFR-03 | Should | Send five AI requests. | The loading state shows at once; a typical answer arrives within 15 seconds (target). | M |
 | TC-51 | NFR-04 | Must | Go through every screen with the internet off, with an empty result, and with a failed request. | No crash; a clear message each time. | M |
 | TC-52 | NFR-05 | Must | Check the Firestore data and the app logs. | No password in plain text. | R |
 | TC-53 | NFR-06 | Must | Search the repository and the code for keys; check `.gitignore`. | No AI or API key in the repository; `local.properties` and `google-services.json` are ignored. | R |
-| TC-54 | NFR-07 | Must | Run the rule tests: a Member tries Admin actions and reads another user's loans. | All are denied. | E |
+| TC-54 | NFR-07 | Must | Run the rules tests (npm test in implementation\firebase): a Member tries Admin actions, reads the data of another user, reads Premium chapter text without an active subscription, and writes the subscription of another user. | All are denied; all 55 tests pass. | E |
 | TC-55 | NFR-08 | Should | Compare stored fields with the Database Design; check that AI chat is not stored. | Only the listed fields exist; no chat is stored; test accounts use sample data. | R |
 | TC-56 | NFR-09 | Must | Review the code and use every AI feature. | All AI answers use the one shared answer component with the notice. | R, M |
 | TC-57 | NFR-10 | Must | Compare the books with full text to the list of public-domain books. | Every full-text book is public domain and shows its source. | R |
@@ -172,6 +184,15 @@ Type: **U** unit, **E** emulator, **UI** UI test, **M** manual, **R** review. Pr
 | TC-59 | NFR-12 | Should | Review the code with the Project Standards checklist. | Packages, naming, formatting, and the single AI access point (`AiService`) follow the rules. | R |
 | TC-60 | NFR-13 | Should | Block the AI and book APIs; then use Home, My Books, and the Reader. | Those parts still work. | M |
 | TC-61 | NFR-14 | Should | Check the RTM before submission. | Every requirement has a test case with a result. | R |
+
+### 9.3 Automated tests
+
+| Suite | Count | Location and command | Covers |
+|---|---|---|---|
+| Unit tests | 216 | `implementation\Bookmate`, Gradle unit tests (see README for the Java setup) | App logic: use cases, ViewModels, AI helper classes |
+| Rules tests | 55 | `implementation\firebase`, `npm test` | Firestore security rules: Premium text lock, subscription writes, roles, user data |
+
+These suites support TC-54, TC-64, TC-67, TC-68, TC-72, and TC-74. Both run without real data.
 
 ## 10. Reporting
 - Each result (Pass or Fail) is written in the **Result** column of the RTM, and the code reference in the **Code** column.
