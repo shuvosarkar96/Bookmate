@@ -3,6 +3,7 @@
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 1.0 | 2026-11 | Project team | First version |
+| 1.1 | 2026-11 | Project team | Aligned with the finished app: loans and reservations removed; subscriptions, plan, access type, and the deployed security rules added |
 
 ## 1. Purpose
 This document defines how Bookmate stores data in Cloud Firestore (see System Architecture, AD-03): collections, fields, relationships, rules, indexes, and the plan for loading book data. It covers all entities of SRS section 3.4.
@@ -11,13 +12,10 @@ This document defines how Bookmate stores data in Cloud Firestore (see System Ar
 
 ```mermaid
 erDiagram
-  USER ||--o{ LOAN : makes
-  USER ||--o{ RESERVATION : makes
+  USER ||--o| SUBSCRIPTION : has
   USER ||--o{ READING_PROGRESS : has
   USER ||--o{ SAVED_BOOK : saves
   USER ||--o{ NOTIFICATION : receives
-  BOOK ||--o{ LOAN : "is borrowed in"
-  BOOK ||--o{ RESERVATION : "is reserved in"
   BOOK ||--o{ CHAPTER : contains
   BOOK ||--o{ READING_PROGRESS : "is read in"
   BOOK ||--o{ SAVED_BOOK : "is saved in"
@@ -30,11 +28,12 @@ erDiagram
 | `users/{uid}` | User | `uid` is the Firebase Authentication user ID |
 | `users/{uid}/readingProgress/{bookId}` | ReadingProgress | Private to the user, easy rules |
 | `users/{uid}/savedBooks/{bookId}` | SavedBook | Private to the user |
-| `users/{uid}/notifications/{id}` | Notification | Private to the user |
-| `books/{bookId}` | Book | Shared catalog |
-| `books/{bookId}/chapters/{chapterNo}` | Chapter | Loaded only when a book is read or summarized |
-| `loans/{loanId}` | Loan | Top level so the Admin can list all active loans (FR-34) |
-| `reservations/{id}` | Reservation | Top level so the Admin can find the waiting list of a book |
+| `users/{uid}/notifications/{id}` | Notification | Private to the user (FR-47, FR-57) |
+| `books/{bookId}` | Book | Shared catalog; `accessType` tells Free from Premium |
+| `books/{bookId}/chapters/{chapterNo}` | Chapter | Loaded only when a book is read or summarized; protected for Premium books (FR-50) |
+| `books/{bookId}/extras/summary` | Stored whole-book summary | Protected like chapters |
+| `subscriptions/{uid}` | Subscription | One document per Member; the Admin can list all of them (FR-59) |
+| `config/plan` | Plan | One document with the plan name, price, and period (FR-58) |
 
 ## 4. Data Dictionary
 
@@ -46,7 +45,6 @@ erDiagram
 | role | string | `member` or `admin`. Set to `member` at registration; Admin accounts are changed by the team (SRS A-05) |
 | favoriteGenres | array of string | Chosen in onboarding (FR-43) and profile (FR-03) |
 | onboardingDone | boolean | True after onboarding |
-| activeLoanCount | number | Number of active loans; used for the borrow limit |
 | createdAt | timestamp | Registration time |
 
 ### 4.2 `books/{bookId}`
@@ -57,11 +55,9 @@ erDiagram
 | genre | string | One main genre |
 | description | string | Short description |
 | coverUrl | string (optional) | Cover image address; if empty the app shows a color block |
-| totalCopies | number | All copies |
-| availableCopies | number | Copies on the shelf now |
+| accessType | string | `free` or `premium` (FR-49, FR-50) |
 | hasFullText | boolean | True if chapters exist (public-domain book) |
 | chapterCount | number | Number of chapters (0 if no full text) |
-| bookSummary | string (optional) | Stored AI summary of the whole book, checked by a team member |
 | searchKeywords | array of string | Lowercase words of title and author, for search |
 | createdAt, updatedAt | timestamp | Record times |
 
@@ -73,25 +69,31 @@ erDiagram
 | paragraphs | array of string | Chapter text split into paragraphs |
 | summary | string (optional) | Stored AI summary of the chapter, checked by a team member |
 
-
-### 4.4 `loans/{loanId}`
+### 4.4 `books/{bookId}/extras/summary`
 | Field | Type | Description |
 |---|---|---|
-| userId | string | Borrower |
-| bookId, bookTitle | string | Book (title copied for fast lists) |
-| borrowDate, dueDate | timestamp | Dates |
-| returnDate | timestamp (optional) | Set when returned |
-| renewalCount | number | Number of renewals (0 or 1) |
-| status | string | `active` or `returned` (overdue is calculated from `dueDate`) |
+| text | string | Stored AI summary of the whole book, checked by a team member |
 
-### 4.5 `reservations/{id}`
+### 4.5 `subscriptions/{uid}`
 | Field | Type | Description |
 |---|---|---|
-| userId, bookId, bookTitle | string | Who and which book |
-| createdAt | timestamp | Order in the waiting list |
-| status | string | `waiting`, `ready`, `cancelled`, or `fulfilled` |
+| userId | string | The Member (same as the document ID) |
+| startDate, endDate | timestamp | Subscription period |
+| status | string | `active` or `ended` |
+| startedBy | string | `member` (simulated checkout) or `admin` (activated or extended by the Admin) |
+| updatedAt | timestamp | Last change |
 
-### 4.6 `users/{uid}/readingProgress/{bookId}`
+A subscription is **active** when `status` is `active` and `endDate` is later than now (FR-54). Premium text is readable only then.
+
+### 4.6 `config/plan`
+| Field | Type | Description |
+|---|---|---|
+| name | string | "Bookmate Premium" |
+| price | number | Price set by the Admin (FR-58) |
+| priceLabel | string | Text shown to the Member |
+| periodDays | number | 30 |
+
+### 4.7 `users/{uid}/readingProgress/{bookId}`
 | Field | Type | Description |
 |---|---|---|
 | chapter | number | Current chapter |
@@ -100,138 +102,54 @@ erDiagram
 | finishedAt | timestamp (optional) | Date finished |
 | updatedAt | timestamp | Last read time |
 
-### 4.7 `users/{uid}/savedBooks/{bookId}`
+### 4.8 `users/{uid}/savedBooks/{bookId}`
 | Field | Type | Description |
 |---|---|---|
 | bookTitle | string | Title for the list |
 | savedAt | timestamp | When saved |
 
-### 4.8 `users/{uid}/notifications/{id}`
+### 4.9 `users/{uid}/notifications/{id}`
 | Field | Type | Description |
 |---|---|---|
-| type | string | `due_soon`, `overdue`, or `reservation_ready` |
-| message | string | Text shown |
-| bookId | string | Related book |
+| type | string | `subscription_ending` or `subscription_ended` |
+| endDate | timestamp | End date of the subscription the notice is about |
 | createdAt | timestamp | Time |
 | read | boolean | Opened by the user |
+
+The document ID is built from the type and the end date (`ending_<endDate>` or `ended_<endDate>`), so the same notice is created only once. The text shown is made by the app from the type.
 
 AI chat messages are **not stored**. They exist only while the chat screen is open (NFR-08).
 
 ## 5. Main Operations
 
-| Operation | Steps (one Firestore transaction unless noted) |
+| Operation | Steps |
 |---|---|
-| Borrow (FR-11, FR-18) | Before the transaction: check no overdue loan. In the transaction: book `availableCopies` > 0 and user `activeLoanCount` < 3; create the loan; `availableCopies` − 1; `activeLoanCount` + 1. |
-| Renew (FR-15) | Loan is `active` and `renewalCount` is 0: move `dueDate` forward and set `renewalCount` to 1. |
-| Reserve (FR-12) | Only when `availableCopies` is 0 and the user has no active loan or waiting reservation for this book. Create the reservation with `waiting`. |
-| Cancel reservation (FR-13) | Set status to `cancelled`. |
-| Record return (FR-33), by Admin | Set loan `returned` and `returnDate`; `availableCopies` + 1; user `activeLoanCount` − 1; if a waiting reservation exists, set the oldest one to `ready` and create a `reservation_ready` notification for that user. |
-| Search (FR-06, FR-07) | The catalog is small, so the app loads the book list and filters on the device; ISBN search uses an exact match. `searchKeywords` allows a query-based search if the catalog grows. |
+| Check access (FR-48, FR-50, FR-54) | A book is readable when `accessType` is `free`, or the Member has an active subscription (see 4.5), or the Member is an Admin. The app uses this test to show Read or Subscribe; the security rules apply the same test to the text. |
+| Subscribe or renew (FR-52, FR-53, FR-55) | After the simulated checkout, the Member writes their own `subscriptions/{uid}` with status `active` and `startedBy` `member`. If the subscription is still active, the new period is added after the current `endDate`; otherwise it starts now. |
+| Activate, extend, or end (FR-60), by Admin | The Admin writes the Member's `subscriptions/{uid}` (`startedBy` `admin`). Ending sets `status` to `ended`. |
+| Set plan price (FR-58), by Admin | The Admin updates `config/plan`. |
+| Add, edit, or remove a book (FR-31, FR-32), by Admin | The Admin writes `books/{bookId}` (with its `accessType`). |
+| Search (FR-06, FR-07) | The catalog is small, so the app loads the book list and filters on the device (title, author, genre, Free or Premium); ISBN search uses an exact match. `searchKeywords` allows a query-based search if the catalog grows. |
 | Save reading position (FR-37) | Write `chapter` and `paragraph` to `readingProgress` when the user leaves the Reader or changes chapter. |
-| Due reminders (FR-17) | The device creates `due_soon` and `overdue` notifications from the user's own loans (WorkManager); Members may create notifications in their own space. |
+| Mark finished (FR-45) | Set `finished` to true and `finishedAt` in `readingProgress`. |
+| Subscription notices (FR-47, FR-57) | When the Member opens the Notifications screen, the app creates the `subscription_ending` or `subscription_ended` notice from the Member's own subscription if it does not exist yet. There is no background job. |
 
 **Design assumptions**
 | ID | Assumption |
 |---|---|
-| DA-01 | A Member may have at most 3 active loans. |
-| DA-02 | A renewal adds the same loan period as the first loan (14 days, SRS A-01). |
-| DA-03 | The queue position of a reservation is not shown to the Member (privacy, NFR-07). |
-| DA-04 | The overdue check before borrowing is done outside the transaction (Firestore transactions cannot run queries). A tiny risk of a race is accepted for the demo. |
+| DA-01 | Payment is simulated, so a Member may write their own subscription document. The rules limit this to the Member's own document, status `active`, `startedBy` `member`, and an end date at most 65 days ahead. |
+| DA-02 | There is one plan with a 30-day period. The price is set by the Admin in `config/plan`. |
+| DA-03 | Subscription notices are created on the device when the Notifications screen is opened. Background reminders (WorkManager) are not built. |
 
 ## 6. Security Rules
-The rules enforce NFR-07. They are written here as the design and are tested with the Firebase emulator during Implementation.
-
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-
-    function signedIn() { return request.auth != null; }
-    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
-    function isAdmin() {
-      return signedIn() &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-
-
-    match /users/{uid} {
-      allow read: if isOwner(uid) || isAdmin();
-      allow create: if isOwner(uid)
-        && request.resource.data.role == 'member'
-        && request.resource.data.activeLoanCount == 0;
-      allow update: if (isOwner(uid) && request.resource.data.diff(resource.data)
-          .affectedKeys().hasOnly(['name', 'favoriteGenres', 'onboardingDone', 'activeLoanCount']))
-        || (isAdmin() && request.resource.data.diff(resource.data)
-          .affectedKeys().hasOnly(['activeLoanCount']));
-      allow delete: if false;
-
-      match /readingProgress/{bookId} { allow read, write: if isOwner(uid); }
-      match /savedBooks/{bookId}      { allow read, write: if isOwner(uid); }
-      match /notifications/{id} {
-        allow read: if isOwner(uid);
-        allow create: if isOwner(uid) || isAdmin();
-        allow update: if isOwner(uid) && request.resource.data.diff(resource.data)
-          .affectedKeys().hasOnly(['read']);
-        allow delete: if isOwner(uid);
-      }
-    }
-
-    match /books/{bookId} {
-      allow read: if signedIn();
-      allow create, delete: if isAdmin();
-      allow update: if isAdmin()
-        || (signedIn() && resource.data.availableCopies > 0
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['availableCopies'])
-            && request.resource.data.availableCopies == resource.data.availableCopies - 1);
-      match /chapters/{chapterNo} {
-        allow read: if signedIn();
-        allow write: if isAdmin();
-      }
-    }
-
-    match /loans/{loanId} {
-      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
-      allow create: if signedIn() && request.resource.data.userId == request.auth.uid
-        && request.resource.data.status == 'active'
-        && request.resource.data.renewalCount == 0;
-      allow update: if isAdmin()
-        || (signedIn() && resource.data.userId == request.auth.uid
-            && resource.data.status == 'active'
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dueDate', 'renewalCount'])
-            && request.resource.data.renewalCount == resource.data.renewalCount + 1
-            && request.resource.data.renewalCount <= 1);
-      allow delete: if false;
-    }
-
-    match /reservations/{id} {
-      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
-      allow create: if signedIn() && request.resource.data.userId == request.auth.uid
-        && request.resource.data.status == 'waiting';
-      allow update: if isAdmin()
-        || (signedIn() && resource.data.userId == request.auth.uid
-            && request.resource.data.status == 'cancelled');
-      allow delete: if false;
-    }
-  }
-}
-```
-
+The rules enforce NFR-07 and protect Premium text (FR-50). This is the file `implementation/firebase/firestore.rules` as deployed. It is tested with the Firebase emulator: 55 automated tests, run with `npm test` in `implementation/firebase`.
 **Limits of these rules (known and accepted for the demo)**
-- Rules cannot count a user's loans, so the limit of 3 loans is enforced in the app and in the transaction, not by the rules alone. A Member who changes their own app could bypass it.
-- A Member can only decrease `availableCopies` by 1; the rules cannot check that a loan was created in the same step. Only an Admin can increase copies (on return).
+- Because payment is simulated, a Member can write their own subscription (up to 65 days ahead). A real payment backend would remove this.
 - Role changes are blocked for users; only the team changes a role in the Firebase console.
+- Free books can be read by any signed-in user; Premium text needs an active subscription or an Admin account.
 
 ## 7. Indexes
-Composite indexes needed by the queries (Firestore shows the exact link when a query needs one):
-
-| Collection | Fields | Used for |
-|---|---|---|
-| loans | userId, status, dueDate | My Books (FR-14) |
-| loans | status, dueDate | Admin active loans (FR-34) |
-| reservations | userId, status, createdAt | My Books (FR-14) |
-| reservations | bookId, status, createdAt | Oldest waiting reservation on return (FR-33) |
-| books | genre, title | Browse by genre (FR-07) |
-
+The repository has no `firestore.indexes.json`, so no composite indexes are defined. The app loads the small catalog and filters on the device. If a query ever needs an index, Firestore shows a link to create it.
 
 ## 8. Loading Book Data (seed plan)
 - The team prepares the data once with a small script kept in the repository (`Implementation/tools/seed/`). It reads the prepared files and writes them to Firestore.
@@ -250,14 +168,20 @@ Composite indexes needed by the queries (Firestore shows the exact link when a q
 |---|---|
 | FR-01 to FR-05 | `users` |
 | FR-06 to FR-10 | `books` |
-| FR-11 to FR-18 | `loans`, `reservations`, `books`, `users.activeLoanCount` |
+| FR-11 to FR-18 | Removed in 1.1 (no loans or reservations) |
 | FR-19, FR-20, FR-35 | `books` (and the web book APIs) |
-| FR-21 to FR-23 | `users.favoriteGenres`, `loans`, `books` |
-| FR-24 to FR-30 | `books`, `chapters` (text and stored summaries) |
-| FR-31 to FR-34 | `books`, `loans`, `reservations` |
+| FR-21 to FR-23 | `users.favoriteGenres`, `readingProgress`, `books` |
+| FR-24 to FR-30 | `books`, `chapters`, `extras` (text and stored summaries) |
+| FR-31, FR-32 | `books`, `chapters` |
+| FR-33, FR-34 | Removed in 1.1 |
 | FR-36 to FR-41 | `chapters`, `readingProgress` |
 | FR-42, FR-45 | `readingProgress` |
-| FR-43, FR-46 | `users` |
+| FR-43 | `users` |
 | FR-44 | `savedBooks` |
-| FR-47 | `notifications` |
+| FR-46 | Settings are stored on the device (DataStore), not in Firestore |
+| FR-47, FR-57 | `notifications`, `subscriptions` |
+| FR-48 to FR-51 | `books.accessType`, `subscriptions`, `chapters`, `extras` (security rules) |
+| FR-52 to FR-56 | `subscriptions`, `config/plan` |
+| FR-58 | `config/plan` |
+| FR-59, FR-60 | `subscriptions`, `users` |
 | NFR-07, NFR-08 | Security rules, no storage of AI chat |
