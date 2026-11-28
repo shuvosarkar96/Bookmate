@@ -73,7 +73,7 @@ Font: **Roboto**.
 - **Without bottom navigation:** Login, Register, Onboarding, Book Detail, Reader, ISBN Scan, Settings, Admin Add Book.
 - **Main flows:**
   1. Register or log in → Onboarding (first time) → Home.
-  2. Home or Search → Book Detail → Borrow, Reserve, or Read.
+  2. Home or Search → Book Detail → Read (Free book) or Subscribe (locked Premium book).
   3. Book Detail → Read → Reader → floating AI button → AI sheet → AI Chat.
   4. AI tab → Book Chat (summary and questions) or Recommend.
   5. Search or Admin → ISBN Scan → book information.
@@ -111,8 +111,9 @@ These requirements are not yet fully covered by a screen. They will be added in 
 | Chapter and page-range picker for summaries | FR-25, FR-26 |
 | Notifications | FR-47 |
 | Edit profile and Forgot password | FR-03, FR-04 |
-| Loan history and reservation cancel | FR-13, FR-16 |
-| Admin: book list (edit, remove), active loans, record return | FR-32, FR-33, FR-34 |
+| Subscription and checkout screens | FR-52, FR-53, FR-55 |
+| Admin: plan price, Subscribers list, manage a subscription | FR-58, FR-59, FR-60 |
+| Admin: book list (edit, remove) | FR-32 |
 | States: loading, empty result, no internet, AI error | FR-10, FR-30, NFR-04 |
 
 ## 9. AI Interface Rules
@@ -126,5 +127,5 @@ These requirements are not yet fully covered by a screen. They will be added in 
 
 ## 10. Assumptions
 - The Reader works only for books that have full text (public-domain books).
-- Loan period shown in the screens (14 days) follows assumption A-01 of the SRS.
+- The Figma designs were made for version 1.0 and show loans. The final app replaces loans with Free and Premium books and a 30-day subscription (SRS 1.1). The Subscription, Checkout, Plan price, Subscribers, and Notifications screens have no Figma design and no SCR id.
 - Sample data in the screens (titles, counts, user name) is only for design and is replaced by real data in the app.

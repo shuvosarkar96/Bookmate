@@ -32,7 +32,7 @@ flowchart TD
 | Layer | Package | Responsibility |
 |---|---|---|
 | UI | `com.bookmate.app.ui` | Compose screens and ViewModels. Shows state, sends user actions. No business rules, no network calls. |
-| Domain | `com.bookmate.app.domain` | Models (Book, Loan, Chapter...), use cases (for example BorrowBook, GetChapterSummary), and the PromptBuilder. Pure Kotlin. |
+| Domain | `com.bookmate.app.domain` | Models (Book, Chapter...), use cases (for example GetChapterSummary), and the PromptBuilder. Pure Kotlin. |
 | Data | `com.bookmate.app.data` | Repositories and data sources (Firestore, book APIs, AI service, scanner, settings). Hides where data comes from. |
 | Util | `com.bookmate.app.util` | Small helpers (date, text, result types). |
 
@@ -44,8 +44,8 @@ The package names follow the Project Standards.
 |---|---|---|---|
 | AD-01 | MVVM with one-way data flow: a ViewModel holds a `UiState` (Loading, Success, Error) exposed as `StateFlow`; screens only show it. | Standard for Compose, easy to test, gives loading and error states for every screen (FR-30, NFR-04). | MVI (more code for a small team) |
 | AD-02 | Firebase Authentication (email and password) for accounts. | No own server, passwords handled by a trusted service (NFR-05). | Own login server (time) |
-| AD-03 | Cloud Firestore for users, books, loans, reservations, saved books, reading progress, notifications, and chapter text. | Works without a server, free tier is expected to be enough for the demo, simple to seed with data. | Own backend with SQL (time and hosting) |
-| AD-04 | No Cloud Functions. Borrow and return use a Firestore transaction that writes the loan and changes available copies together. | Avoids a paid plan and extra code. | Server-side logic |
+| AD-03 | Cloud Firestore for users, books, subscriptions, the plan, saved books, reading progress, notifications, and chapter text. | Works without a server, free tier is expected to be enough for the demo, simple to seed with data. | Own backend with SQL (time and hosting) |
+| AD-04 | No Cloud Functions. Premium access is checked by the Firestore security rules (active subscription and end date). The Member subscription write is limited by the rules (own record only, end date at most 65 days ahead) and the payment is simulated. | Avoids a paid plan and extra code; a simulated payment needs no server. | Server-side logic |
 | AD-05 | AI requests go through **Firebase AI Logic** (Gemini) behind an `AiService` interface. No AI key is stored in the app or the repository. | Meets NFR-06. The interface keeps the provider in one place so it can be swapped (NFR-12, risk R-02). | Direct Gemini API key inside the app (key can be extracted from the APK) |
 | AD-06 | Public-domain chapter text is prepared once by the team and stored in Firestore. The app does not call Project Gutenberg at runtime. | No runtime dependency, clean chapters, legal text only (NFR-10). | Download text when the user opens a book |
 | AD-07 | Book information for search and ISBN lookup comes from Google Books API and Open Library API through Retrofit. The library catalog in Firestore is the main source; the web APIs fill missing data (FR-20, FR-35). | Two sources reduce missing data (risk R-09). | One source only |
@@ -78,21 +78,21 @@ Library versions are chosen when the Android project is created, using the curre
 |---|---|---|---|---|
 | Account and profile | SCR-01, 02, 03, 11, 13 | AuthViewModel, ProfileViewModel | AuthRepository, UserRepository | Firebase Authentication, Firestore, DataStore |
 | Catalog and search | SCR-04, 05, 06 | HomeViewModel, SearchViewModel, BookDetailViewModel | BookRepository | Firestore, Google Books and Open Library |
-| Borrowing | SCR-06, 10 | LoansViewModel | LoanRepository | Firestore (transaction) |
+| Subscription | SCR-06, SCR-11, new screens | SubscriptionViewModel, CheckoutViewModel | SubscriptionRepository | Firestore |
 | Saved and finished | SCR-12 | LibraryListsViewModel | ReadingRepository | Firestore |
 | Reader and progress | SCR-07 | ReaderViewModel | ReadingRepository, ChapterRepository | Firestore |
 | AI chat and Reader AI | SCR-08, 09 | AiChatViewModel | AiRepository | AiService (Firebase AI Logic) |
 | AI recommendation | SCR-04, AI tab | RecommendViewModel | AiRepository, BookRepository | AiService, Firestore |
 | ISBN scan | SCR-14 | ScanViewModel | ScanRepository, BookRepository | ML Kit, book APIs |
-| Admin | SCR-15 | AdminViewModel | BookRepository, LoanRepository | Firestore, book APIs |
+| Admin | SCR-15, new screens | AddBookViewModel, ManageBooksViewModel, PlanPriceViewModel, SubscribersViewModel | BookRepository, AdminRepository | Firestore, book APIs |
 
 ## 6. Data Flows
 
-**Borrow a book (UC-03)**
-1. The Book Detail screen sends "borrow" to BookDetailViewModel.
-2. The BorrowBook use case checks the rules (copy available, no overdue loan, borrow limit).
-3. LoanRepository runs one Firestore transaction: create the loan with its due date and reduce available copies by 1.
-4. The ViewModel shows Success (due date) or Error (message).
+**Subscribe (UC-03)**
+1. On a locked Premium book, Book Detail shows the lock card and a Subscribe button; Subscribe opens the Subscription screen and then the Demo payment checkout.
+2. The Member confirms the Demo payment (no card data); the checkout sends it to CheckoutViewModel.
+3. SubscriptionRepository writes the subscription record: start date, end date 30 days later (a renewal is added after the current end date), status active.
+4. The ViewModel shows Success (end date) or Error (message). While the subscription is active, the Firestore rules allow the Premium chapter text.
 
 **AI help while reading (UC-10)**
 1. The Reader sends the user's choice (for example "Recap so far") and the current position (chapter, position) to AiChatViewModel.
@@ -105,7 +105,7 @@ The detailed chunking and prompt design are in the AI Integration Design documen
 ## 7. Security Design (NFR-05 to NFR-08)
 - Passwords are handled only by Firebase Authentication.
 - Each user has a role field (`member` or `admin`) in their Firestore user record. Admin accounts are created by the team (SRS assumption A-05).
-- **Firestore security rules** enforce the roles: a Member can read books and read and write only their own loans, reservations, saved books, progress, and notifications; only an Admin can add, edit, or remove books. A Member may change a book's available copies only by 1 and only together with their own loan. The rules are defined in the Database Design.
+- **Firestore security rules** enforce the roles and Premium access: a Member can read books and read and write only their own saved books, reading progress, and notifications; the chapter text of a Premium book can be read only with an active subscription (or by an Admin); a Member can write only their own subscription record (started by the member, active, end date at most 65 days ahead); only an Admin can add, edit, or remove books, manage the subscriptions of other Members, and set the plan price. The rules are defined in the Database Design.
 - No AI key is stored in the app (AD-05). The Firebase configuration file (`google-services.json`) is kept out of the public repository and shared inside the team.
 - Test data uses sample accounts only.
 

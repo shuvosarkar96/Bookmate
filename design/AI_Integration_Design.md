@@ -126,7 +126,7 @@ Recommend up to {max} books from the list below for this reader. Choose only boo
 Reader's favorite genres: {genres}
 Recently read: {history_titles}
 Reader's request (may be empty): {request}
-Books: {list of: id, title, author, genre, short description, available yes/no}
+Books: {list of: id, title, author, genre, short description}
 Answer only with JSON: [{"bookId": "...", "reason": "one short sentence"}]
 ```
 

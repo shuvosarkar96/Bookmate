@@ -3,14 +3,15 @@
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 1.0 | 2026-11 | Project team | First version: requirements, use cases, design, test case IDs |
+| 1.1 | 2026-11 | Project team | Aligned with SRS 1.1: loans and reservations removed, FR-48 to FR-60 added (Free/Premium, subscription), test case IDs TC-62 to TC-74 reserved |
 
 ## 1. Purpose
 This matrix links every requirement in the SRS to its source, use case, design screen, test case, code, and test result. It shows that nothing in the SRS is forgotten and nothing is built without a reason. It is updated in each phase.
 
 ## 2. How to Read It
-- **Source:** SR-1 to SR-8 are the business requirements in the System Request. Admin requirements use SR-8 (the SRS calls it "SR value (library staff)").
+- **Source:** SR-1 to SR-8 are the business requirements in the System Request. Admin requirements use SR-8 (the SRS calls it "SR value (library staff)"). **Change 1.1** marks requirements added in version 1.1 of the SRS, when borrowing (SR-4) was replaced by Free and Premium books with a subscription. Removed requirements keep their row and ID and are marked removed.
 - **Design:** SCR IDs are screens in the UI Design document. "Pending" means the screen is not drawn yet (UI Design version 1.1, section 8).
-- **Test case:** IDs are reserved now (TC-01 to TC-47 for FR-01 to FR-47, TC-48 to TC-61 for NFR-01 to NFR-14). The Test Plan defines them.
+- **Test case:** IDs are reserved now (TC-01 to TC-47 for FR-01 to FR-47, TC-48 to TC-61 for NFR-01 to NFR-14, TC-62 to TC-74 for FR-48 to FR-60). The Test Plan defines them.
 - **Code** and **Result:** "-" means not started. They are filled in the Implementation phase (Code = pull request or module, Result = Pass or Fail).
 - Use case "-" means the requirement has no use case yet; it is a simple screen or list.
 
@@ -24,18 +25,18 @@ This matrix links every requirement in the SRS to its source, use case, design s
 | FR-04 | Reset forgotten password | Could | SR-1 | UC-01 | Pending | TC-04 | - | - |
 | FR-05 | Show screens by role (Member or Admin) | Must | SR-1 | UC-01 | SCR-01, SCR-15 | TC-05 | - | - |
 | FR-06 | Search by title, author, ISBN | Must | SR-2 | UC-02 | SCR-05 | TC-06 | - | - |
-| FR-07 | Filter and browse by genre and availability | Should | SR-2 | UC-02 | SCR-05 | TC-07 | - | - |
+| FR-07 | Filter and browse by genre and access type (Free or Premium) | Should | SR-2 | UC-02 | SCR-05 | TC-07 | - | - |
 | FR-08 | Home list (new and popular books) | Should | SR-2 | UC-02 | SCR-04 | TC-08 | - | - |
 | FR-09 | Show book details | Must | SR-3 | UC-02 | SCR-06 | TC-09 | - | - |
 | FR-10 | Show a clear message for no result | Must | SR-2 | UC-02 | SCR-05; state screen pending | TC-10 | - | - |
-| FR-11 | Borrow an available book | Must | SR-4 | UC-03 | SCR-06 | TC-11 | - | - |
-| FR-12 | Reserve an unavailable book | Should | SR-4 | UC-04 | SCR-05, SCR-06, SCR-10 | TC-12 | - | - |
-| FR-13 | Cancel own reservation | Should | SR-4 | UC-04 | Pending | TC-13 | - | - |
-| FR-14 | Show current loans and reservations | Must | SR-4 | UC-03 | SCR-10 | TC-14 | - | - |
-| FR-15 | Renew a loan | Should | SR-4 | UC-03 | SCR-10 | TC-15 | - | - |
-| FR-16 | Show loan history | Could | SR-4 | UC-03 | Pending | TC-16 | - | - |
-| FR-17 | Remind before due date | Could | SR-4 | UC-03 | SCR-13; reminder text pending | TC-17 | - | - |
-| FR-18 | Prevent borrowing when no copy is available | Must | SR-4 | UC-03 | SCR-06 | TC-18 | - | - |
+| FR-11 | Removed in 1.1: borrow a book | - | - | - | - | TC-11 (removed) | - | - |
+| FR-12 | Removed in 1.1: reserve a book | - | - | - | - | TC-12 (removed) | - | - |
+| FR-13 | Removed in 1.1: cancel a reservation | - | - | - | - | TC-13 (removed) | - | - |
+| FR-14 | Removed in 1.1: show loans and reservations | - | - | - | - | TC-14 (removed) | - | - |
+| FR-15 | Removed in 1.1: renew a loan | - | - | - | - | TC-15 (removed) | - | - |
+| FR-16 | Removed in 1.1: show loan history | - | - | - | - | TC-16 (removed) | - | - |
+| FR-17 | Removed in 1.1: remind before due date (replaced by FR-57) | - | - | - | - | TC-17 (removed) | - | - |
+| FR-18 | Removed in 1.1: prevent borrowing when no copy is available | - | - | - | - | TC-18 (removed) | - | - |
 | FR-19 | Scan ISBN with the camera | Could | SR-5 | UC-07 | SCR-14 | TC-19 | - | - |
 | FR-20 | Show matching or external book information | Could | SR-5 | UC-07 | SCR-14 | TC-20 | - | - |
 | FR-21 | Recommend from genres and history | Should | SR-6 | UC-06 | SCR-04; Recommend tab pending | TC-21 | - | - |
@@ -50,8 +51,8 @@ This matrix links every requirement in the SRS to its source, use case, design s
 | FR-30 | Loading state and AI error message | Must | SR-6, SR-7 | UC-05, UC-06, UC-10 | Pending | TC-30 | - | - |
 | FR-31 | Admin adds a book | Must | SR-8 | UC-08 | SCR-15 | TC-31 | - | - |
 | FR-32 | Admin edits or removes a book | Must | SR-8 | UC-08 | Pending | TC-32 | - | - |
-| FR-33 | Admin records a return | Must | SR-8 | UC-09 | Pending | TC-33 | - | - |
-| FR-34 | Admin views active loans and reservations | Should | SR-8 | UC-09 | Pending | TC-34 | - | - |
+| FR-33 | Removed in 1.1: Admin records a return | - | - | - | - | TC-33 (removed) | - | - |
+| FR-34 | Removed in 1.1: Admin views loans and reservations (replaced by FR-59) | - | - | - | - | TC-34 (removed) | - | - |
 | FR-35 | Admin fills book data by ISBN lookup | Could | SR-8 | UC-07, UC-08 | SCR-14, SCR-15 | TC-35 | - | - |
 | FR-36 | Read a book in the Reader | Should | SR-7 | UC-10 | SCR-06, SCR-07 | TC-36 | - | - |
 | FR-37 | Save and continue reading position | Should | SR-7 | UC-10 | SCR-04, SCR-07 | TC-37 | - | - |
@@ -62,9 +63,22 @@ This matrix links every requirement in the SRS to its source, use case, design s
 | FR-42 | Profile shows current book and finished count | Could | SR-1 | - | SCR-11 | TC-42 | - | - |
 | FR-43 | Onboarding: pick favorite genres | Should | SR-1, SR-6 | UC-01 | SCR-03 | TC-43 | - | - |
 | FR-44 | Save a book to a Saved list | Should | SR-2 | - | SCR-06, SCR-12 | TC-44 | - | - |
-| FR-45 | Mark finished and show Finished list | Could | SR-4 | - | SCR-12 | TC-45 | - | - |
+| FR-45 | Mark finished and show Finished list | Could | Change 1.1 | - | SCR-12 | TC-45 | - | - |
 | FR-46 | Settings screen | Should | SR-1 | - | SCR-13 | TC-46 | - | - |
-| FR-47 | Notifications screen | Could | SR-4 | - | Pending | TC-47 | - | - |
+| FR-47 | Notifications screen | Could | Change 1.1 | - | New screen (no SCR id) | TC-47 | - | - |
+| FR-48 | Show whether the Member can read the book | Must | Change 1.1 | UC-03 | SCR-06 | TC-62 | - | - |
+| FR-49 | Free books readable by any Member, AI included | Must | Change 1.1 | UC-10 | SCR-06, SCR-07 | TC-63 | - | - |
+| FR-50 | Premium lock card and Subscribe button; text refused by security rules | Must | Change 1.1 | UC-03 | SCR-06 | TC-64 | - | - |
+| FR-51 | Description-based summary for a locked Premium book | Should | Change 1.1 | UC-05 | SCR-06, SCR-09 | TC-65 | - | - |
+| FR-52 | Subscription screen | Must | Change 1.1 | UC-03 | New screen (no SCR id) | TC-66 | - | - |
+| FR-53 | Simulated checkout (Demo payment) | Must | Change 1.1 | UC-03 | New screen (no SCR id) | TC-67 | - | - |
+| FR-54 | Premium books lock again after the end date | Must | Change 1.1 | UC-03 | SCR-06, SCR-07 | TC-68 | - | - |
+| FR-55 | Renew by subscribing again | Should | Change 1.1 | UC-03 | New screen (no SCR id) | TC-69 | - | - |
+| FR-56 | Subscription status on Profile | Should | Change 1.1 | - | SCR-11 | TC-70 | - | - |
+| FR-57 | Remind before the subscription ends | Could | Change 1.1 | - | New screen (no SCR id) | TC-71 | - | - |
+| FR-58 | Admin sets the plan price | Should | SR-8 | UC-09 | New screen (no SCR id) | TC-72 | - | - |
+| FR-59 | Admin lists Members with subscription status | Should | SR-8 | UC-09 | New screen (no SCR id) | TC-73 | - | - |
+| FR-60 | Admin activates, extends, or ends a subscription | Should | SR-8 | UC-09 | New screen (no SCR id) | TC-74 | - | - |
 
 ## 4. Non-Functional Requirements
 
@@ -91,16 +105,16 @@ This matrix links every requirement in the SRS to its source, use case, design s
 |---|---|
 | UC-01 | FR-01, FR-02, FR-03, FR-04, FR-05, FR-43 |
 | UC-02 | FR-06, FR-07, FR-08, FR-09, FR-10 |
-| UC-03 | FR-11, FR-14, FR-15, FR-16, FR-17, FR-18 |
-| UC-04 | FR-12, FR-13 |
+| UC-03 | FR-48 to FR-56 |
+| UC-04 | (removed in 1.1) |
 | UC-05 | FR-24 to FR-30 |
 | UC-06 | FR-21, FR-22, FR-23, FR-28, FR-30 |
 | UC-07 | FR-19, FR-20, FR-35 |
 | UC-08 | FR-31, FR-32, FR-35 |
-| UC-09 | FR-33, FR-34 |
+| UC-09 | FR-58, FR-59, FR-60 |
 | UC-10 | FR-36 to FR-41, FR-28, FR-30 |
 
-FR-42, FR-44, FR-45, FR-46, and FR-47 have no use case yet (see section 2).
+FR-42, FR-44, FR-45, FR-46, FR-47, and FR-57 have no use case yet (see section 2).
 
 ## 6. Risk to Requirement
 
@@ -114,16 +128,14 @@ FR-42, FR-44, FR-45, FR-46, and FR-47 have no use case yet (see section 2).
 | R-09 Poor book data | FR-10, FR-35 |
 | R-10 Chapter splitting | FR-25, FR-37, FR-40 |
 | R-12 Needs internet | FR-30, NFR-04, NFR-13 |
-| R-16 Late testing | NFR-14, test case IDs TC-01 to TC-61 |
+| R-16 Late testing | NFR-14, test case IDs TC-01 to TC-74 |
 
 ## 7. Status Summary
 
 | Item | Count |
 |---|---|
-| Functional requirements | 47 (Must 16, Should 19, Could 12) |
+| Functional requirements | 50 in use (Must 18, Should 21, Could 11); 10 removed in 1.1 |
 | Non-functional requirements | 14 |
-| Functional requirements with at least one screen | 35 |
-| Functional requirements with no screen yet | 12 (FR-04, FR-13, FR-16, FR-22, FR-23, FR-26, FR-29, FR-30, FR-32, FR-33, FR-34, FR-47) |
-| Of the covered ones, partly covered | 5 (FR-03, FR-10, FR-17, FR-21, FR-25) |
-| Requirements with code | 0 |
-| Requirements tested | 0 |
+| Screen coverage | Counted for version 1.0 (47 requirements) and not recounted in 1.1. The new screens (Subscription, Checkout, Plan price, Subscribers, Notifications) have no SCR id yet. |
+| Requirements with code | Not filled in yet (the app is built; the Code column still shows "-") |
+| Requirements tested | Not filled in yet (the Result column still shows "-"; unit tests and rules tests exist) |

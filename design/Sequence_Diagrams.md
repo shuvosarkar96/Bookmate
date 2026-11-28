@@ -3,6 +3,7 @@
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 1.0 | 2026-11 | Project team | First version |
+| 1.1 | 2026-11 | Project team | Aligned with the finished app: the borrow, reserve, and return diagrams are replaced by subscribe, access check, and Admin subscription diagrams; the summary and scan diagrams are updated |
 
 ## 1. Purpose
 These diagrams show how the parts of Bookmate work together for the main use cases of the SRS. They follow the System Architecture (layers and components), the Database Design (transactions and collections), and the AI Integration Design (text selection, stored summaries, error handling). They are the guide for writing the code and the test cases.
@@ -15,9 +16,9 @@ GitHub shows the diagrams automatically. If a viewer does not, paste the diagram
 |---|---|---|
 | 3.1 Register and onboarding | UC-01 | FR-01, FR-43 |
 | 3.2 Search and open a book | UC-02 | FR-06, FR-07, FR-09, FR-10 |
-| 3.3 Borrow a book | UC-03 | FR-11, FR-18 |
-| 3.4 Reserve a book | UC-04 | FR-12 |
-| 3.5 Record a return (Admin) | UC-09 | FR-33 |
+| 3.3 Subscribe to read a Premium book | UC-03 | FR-52, FR-53, FR-55 |
+| 3.4 Open a book: access check and Premium lock | UC-03, UC-10 | FR-36, FR-48 to FR-51, FR-54 |
+| 3.5 Manage a Member subscription (Admin) | UC-09 | FR-59, FR-60 |
 | 3.6 AI help while reading (Recap so far) | UC-10 | FR-38 to FR-41, FR-28, FR-30 |
 | 3.7 AI book summary | UC-05 | FR-24, FR-29 |
 | 3.8 AI recommendation | UC-06 | FR-21 to FR-23 |
@@ -75,7 +76,7 @@ sequenceDiagram
   BR-->>VM: Books
   M->>S: Type a query and set filters
   S->>VM: search(query, filters)
-  VM->>VM: Filter on the device by title, author, genre, availability
+  VM->>VM: Filter on the device by title, author, genre, Free or Premium
   alt Results found
     VM-->>S: Show list
     M->>S: Tap a book
@@ -85,92 +86,93 @@ sequenceDiagram
   end
 ```
 
-### 3.3 Borrow a book (UC-03)
+### 3.3 Subscribe to read a Premium book (UC-03)
+```mermaid
+sequenceDiagram
+  autonumber
+  actor M as Member
+  participant S as Subscription and Checkout screens
+  participant VM as CheckoutViewModel
+  participant SR as SubscriptionRepository
+  participant FS as Firestore
+  M->>S: Open the Subscription screen from a locked Premium book
+  S->>VM: Load
+  VM->>SR: Load plan and subscription
+  SR->>FS: Read config/plan and subscriptions/uid
+  FS-->>SR: Plan and current subscription or none
+  SR-->>VM: Plan, status, end date
+  VM-->>S: Show plan, price, 30 days, what it unlocks, status
+  M->>S: Tap Subscribe and confirm the Demo payment
+  S->>VM: Subscribe
+  VM->>SR: Subscribe
+  Note over SR: New end date is 30 days after the current end date if still active, otherwise 30 days after now
+  SR->>FS: Write subscriptions/uid with status active and startedBy member
+  alt Rules accept (own document, end date at most 65 days ahead)
+    FS-->>SR: Saved
+    SR-->>VM: Success
+    VM-->>S: Show the new end date
+  else Rules refuse or no connection
+    FS-->>SR: Error
+    SR-->>VM: Error
+    VM-->>S: Show an error message, nothing changes
+  end
+```
+
+### 3.4 Open a book: access check and Premium lock (UC-03, UC-10)
 ```mermaid
 sequenceDiagram
   autonumber
   actor M as Member
   participant S as Book Detail screen
   participant VM as BookDetailViewModel
-  participant UC as BorrowBook use case
-  participant LR as LoanRepository
   participant FS as Firestore
-  M->>S: Tap Borrow
-  S->>VM: borrow(bookId)
-  VM->>UC: execute(bookId)
-  UC->>LR: hasOverdueLoan(userId)
-  LR->>FS: Query active loans past due date
-  FS-->>LR: Result
-  alt Member has an overdue loan
-    LR-->>UC: Yes
-    UC-->>VM: Error overdue
-    VM-->>S: Show message
-  else No overdue loan
-    UC->>LR: borrow(bookId)
-    LR->>FS: Start transaction
-    Note over LR,FS: Check availableCopies above 0 and activeLoanCount below 3
-    alt Rules pass
-      LR->>FS: Create loan, availableCopies minus 1, activeLoanCount plus 1
-      FS-->>LR: Committed
-      LR-->>UC: Loan with due date
-      UC-->>VM: Success
-      VM-->>S: Show due date
-    else No copy or limit reached
-      FS-->>LR: Rule failed
-      LR-->>UC: Error
-      UC-->>VM: Error
-      VM-->>S: Show message, offer Reserve if no copy
-    end
+  M->>S: Open a book
+  S->>VM: Load the book
+  VM->>FS: Read the book and subscriptions/uid
+  FS-->>VM: Book (accessType) and subscription or none
+  VM->>VM: Member can read if the book is free, or the subscription is active (status active and end date in the future)
+  alt Member can read and the book has full text
+    VM-->>S: Show the Read button
+    M->>S: Tap Read
+    S->>FS: Read chapters (the security rules check access)
+    FS-->>S: Chapter text
+  else Premium book and no active subscription
+    VM-->>S: Show lock card, Subscribe button, description, and description-based AI summary
+    Note over S,FS: If the chapter text were requested anyway, the security rules refuse it
+  else No full text
+    VM-->>S: Show the book information without a Read button
   end
 ```
 
-### 3.4 Reserve a book (UC-04)
-```mermaid
-sequenceDiagram
-  autonumber
-  actor M as Member
-  participant S as Book Detail screen
-  participant VM as BookDetailViewModel
-  participant LR as LoanRepository
-  participant FS as Firestore
-  M->>S: Tap Reserve
-  S->>VM: reserve(bookId)
-  VM->>LR: reserve(bookId)
-  LR->>FS: Read the book and check no active loan and no waiting reservation for it
-  FS-->>LR: Result
-  alt Book has no available copy
-    LR->>FS: Create reservation with status waiting
-    FS-->>LR: Saved
-    LR-->>VM: Success
-    VM-->>S: Show You are in the queue
-  else Copy is available now
-    LR-->>VM: Error use Borrow instead
-    VM-->>S: Show message
-  end
-```
-
-### 3.5 Record a return, by Admin (UC-09)
+### 3.5 Manage a Member subscription, by Admin (UC-09)
 ```mermaid
 sequenceDiagram
   autonumber
   actor A as Admin
-  participant S as Admin loans screen
-  participant VM as AdminViewModel
-  participant LR as LoanRepository
+  participant S as Subscribers screen
+  participant VM as SubscribersViewModel
+  participant AR as AdminRepository
   participant FS as Firestore
-  A->>S: Choose a loan and tap Record return
-  S->>VM: recordReturn(loanId)
-  VM->>LR: recordReturn(loanId)
-  LR->>FS: Find oldest waiting reservation for the book
-  FS-->>LR: Reservation or none
-  LR->>FS: Start transaction
-  LR->>FS: Loan returned with returnDate, availableCopies plus 1, activeLoanCount minus 1
-  opt A waiting reservation exists
-    LR->>FS: Reservation ready, notification reservation_ready for that user
+  A->>S: Open Subscribers from the Admin tools
+  S->>VM: Load
+  VM->>AR: Load Members and their subscriptions
+  AR->>FS: Read users and subscriptions
+  FS-->>AR: Members and subscriptions
+  AR-->>VM: List with status (active until a date, ended, or none)
+  VM-->>S: Show the list and the search field
+  A->>S: Choose a Member and tap Activate, Extend, or End
+  S->>VM: Apply the action
+  VM->>AR: Write the subscription
+  AR->>FS: Write subscriptions/uid with startedBy admin (End sets status ended)
+  alt Saved
+    FS-->>AR: Saved
+    AR-->>VM: Success
+    VM-->>S: Show the new status
+  else Error or no connection
+    FS-->>AR: Error
+    AR-->>VM: Error
+    VM-->>S: Show an error message, nothing changes
   end
-  FS-->>LR: Committed
-  LR-->>VM: Success
-  VM-->>S: Show updated list
 ```
 
 ### 3.6 AI help while reading: Recap so far (UC-10)
@@ -224,15 +226,15 @@ sequenceDiagram
   VM->>UC: execute(bookId)
   UC->>BR: Get book
   BR-->>UC: Book
-  alt Book has a stored bookSummary
+  alt Member can read the book and a stored summary exists (extras/summary)
     UC-->>VM: Stored summary
     VM-->>S: Show summary with AI notice
-  else Book has full text but no stored summary
+  else Member can read the book, it has full text, no stored summary
     UC->>AI: Summarize chapter by chapter, then merge
     AI-->>UC: Summary
     UC-->>VM: Summary
     VM-->>S: Show summary with AI notice
-  else Book has no full text
+  else No full text, or a locked Premium book
     UC->>AI: Summarize the description only
     AI-->>UC: Summary starting with the description-only notice
     UC-->>VM: Summary
@@ -288,18 +290,20 @@ sequenceDiagram
     BR-->>VM: Book
     VM-->>S: Open Book Detail
   else Not in catalog
-    BR->>WEB: Look up ISBN
+    BR->>WEB: Look up ISBN (Google Books first, then Open Library)
     alt Found online
       WEB-->>BR: Book information
       BR-->>VM: External book
       VM-->>S: Show information, Admin can add to catalog
     else Not found
       VM-->>S: Show Book not found, offer typing the ISBN
+    else Both services failed (no connection or service error)
+      VM-->>S: Show an error message
     end
   end
 ```
 
 ## 4. Notes for Implementation
 - Every ViewModel call ends in a `UiState` of Success or Error, so each diagram's error branch becomes an error message on screen (FR-30, NFR-04).
-- Diagram 3.3 and 3.5 are the two Firestore transactions of the project; their test cases must cover the failure branch.
-- Diagram 3.6 is the most important AI test: the text sent must never include paragraphs after the reader's position (FR-41).
+- Diagram 3.3 (Member subscribes) and 3.5 (Admin writes a subscription) are the two places where a subscription is written; their test cases must cover the failure branch. The security rules behind diagram 3.4 are covered by the 55 emulator tests in `implementation/firebase`.
+- Diagram 3.6 is the most important AI test: the text sent must never include paragraphs after the reader's position (FR-40, FR-41).
