@@ -69,7 +69,7 @@ Android smartphone, with internet connection for book data and AI features. Mini
 ## 3. Specific Requirements
 
 **Priority** uses MoSCoW: **Must** (needed for a working system), **Should** (important, include if possible), **Could** (only if time remains).
-**Source** points to the business requirement number in the System Request (SR-1 to SR-7). Admin requirements support the library-staff value described in the System Request.
+**Source** points to the business requirement number in the System Request (SR-1 to SR-7). Admin requirements support the library-staff value described in the System Request. **Change 1.1** marks requirements added when borrowing (SR-4) was replaced by Free and Premium books with a subscription; the System Request is kept as the original record.
 
 ### 3.1 Functional Requirements
 
@@ -86,22 +86,22 @@ Android smartphone, with internet connection for book data and AI features. Mini
 | ID | Requirement | Priority | Source |
 |---|---|---|---|
 | FR-06 | The system shall let a Member search books by title, author, or ISBN. | Must | SR-2 |
-| FR-07 | The system shall let a Member filter and browse books by genre and by availability. | Should | SR-2 |
+| FR-07 | The system shall let a Member filter and browse books by genre and by access type (Free or Premium). | Should | SR-2 |
 | FR-08 | The system shall show a list of books on the Home screen (new arrivals, popular books). | Should | SR-2 |
-| FR-09 | The system shall show book details: cover, title, author, genre, description, and availability. | Must | SR-3 |
+| FR-09 | The system shall show book details: cover (or a placeholder), title, author, genre, description, and the Free or Premium label. | Must | SR-3 |
 | FR-10 | The system shall show clearly when no search result is found. | Must | SR-2 |
 
-#### Borrowing and Reservation
+#### Borrowing and Reservation (removed in version 1.1)
 | ID | Requirement | Priority | Source |
 |---|---|---|---|
-| FR-11 | The system shall let a Member borrow an available book and set a due date. | Must | SR-4 |
-| FR-12 | The system shall let a Member reserve a book that is currently unavailable. | Should | SR-4 |
-| FR-13 | The system shall let a Member cancel their own reservation. | Should | SR-4 |
-| FR-14 | The system shall show a Member their current loans and reservations with due dates. | Must | SR-4 |
-| FR-15 | The system shall let a Member renew a loan, within the renewal limit (A-01). | Should | SR-4 |
-| FR-16 | The system shall show a Member their loan history. | Could | SR-4 |
-| FR-17 | The system shall remind a Member before a loan due date. | Could | SR-4 |
-| FR-18 | The system shall prevent borrowing when no copy is available. | Must | SR-4 |
+| FR-11 | Removed in 1.1. Borrowing is not part of the app. | - | - |
+| FR-12 | Removed in 1.1. Reservation is not part of the app. | - | - |
+| FR-13 | Removed in 1.1. Reservation is not part of the app. | - | - |
+| FR-14 | Removed in 1.1. There are no loans or reservations. | - | - |
+| FR-15 | Removed in 1.1. There are no loans to renew (subscription renewal is FR-55). | - | - |
+| FR-16 | Removed in 1.1. There is no loan history. | - | - |
+| FR-17 | Removed in 1.1. Replaced by FR-57 (reminder before the subscription ends). | - | - |
+| FR-18 | Removed in 1.1. There are no copies to run out of. | - | - |
 
 #### ISBN Scan
 | ID | Requirement | Priority | Source |
@@ -112,29 +112,70 @@ Android smartphone, with internet connection for book data and AI features. Mini
 #### AI Recommendation
 | ID | Requirement | Priority | Source |
 |---|---|---|---|
-| FR-21 | The system shall recommend books to a Member based on favorite genres and borrowing history. | Should | SR-6 |
+| FR-21 | The system shall recommend books to a Member based on favorite genres and reading history. | Should | SR-6 |
 | FR-22 | The system shall let a Member ask for recommendations in natural language (e.g. "a short science fiction book"). | Should | SR-6 |
 | FR-23 | The system shall give a short reason for each recommended book and link it to its detail screen. | Could | SR-6 |
 
 #### AI Book Summary and Chat
 | ID | Requirement | Priority | Source |
 |---|---|---|---|
-| FR-24 | The system shall let a Member request an AI summary of a whole book. | Must | SR-7 |
+| FR-24 | The system shall let a Member request an AI summary of a whole book that the Member can read. | Must | SR-7 |
 | FR-25 | The system shall let a Member choose a chapter of a book for the summary. | Should | SR-7 |
 | FR-26 | The system shall let a Member choose a page range for the summary. | Could | SR-7 |
 | FR-27 | The system shall let a Member ask follow-up questions about the selected book part in a chat. | Should | SR-7 |
 | FR-28 | The system shall show the notice "AI-generated, may be inaccurate" with every AI answer. | Must | SR-6, SR-7 |
-| FR-29 | The system shall offer chapter and page-range summaries only for books with available full text. For other books it shall give a summary based on the book description only and state this clearly. | Must | SR-7 |
+| FR-29 | The system shall offer chapter and page-range summaries only for books with available full text that the Member can read. For other books (no full text, or a locked Premium book) it shall give a summary based on the book description only and state this clearly. | Must | SR-7 |
 | FR-30 | The system shall show a loading state while the AI answers and a clear message if the AI service fails or the limit is reached. | Must | SR-6, SR-7 |
 
 #### Admin Functions
 | ID | Requirement | Priority | Source |
 |---|---|---|---|
-| FR-31 | The system shall let an Admin add a book (title, author, ISBN, genre, description, cover, number of copies). | Must | SR value (library staff) |
+| FR-31 | The system shall let an Admin add a book (title, author, ISBN, genre, description, cover, access type Free or Premium). | Must | SR value (library staff) |
 | FR-32 | The system shall let an Admin edit or remove a book. | Must | SR value (library staff) |
-| FR-33 | The system shall let an Admin record the return of a borrowed book and update availability. | Must | SR value (library staff) |
-| FR-34 | The system shall let an Admin view all active loans and reservations. | Should | SR value (library staff) |
+| FR-33 | Removed in 1.1. There are no returns. | - | - |
+| FR-34 | Removed in 1.1. Replaced by FR-59 (list Members with subscription status). | - | - |
 | FR-35 | The system shall let an Admin fill in book information by ISBN lookup from an external book source. | Could | SR value (library staff) |
+
+#### Reader
+| ID | Requirement | Priority | Source |
+|---|---|---|---|
+| FR-36 | The system shall let a Member read, in a Reader, a book that has full text and that the Member can read, chapter by chapter. | Should | SR-7 |
+| FR-37 | The system shall save the reading position (chapter and paragraph) and let the Member continue from it. | Should | SR-7 |
+| FR-38 | The Reader shall show a floating AI button. | Should | SR-7 |
+| FR-39 | The AI button shall offer these options: summarize this chapter, recap so far, explain this part, and ask a question. | Should | SR-7 |
+| FR-40 | The system shall use the reading position to choose the text sent to the AI. Text after the reading position shall never be sent. | Should | SR-7 |
+| FR-41 | The system shall give a recap of the story so far without spoilers. | Could | SR-7 |
+
+#### Profile, Saved Books, Settings and Notifications
+| ID | Requirement | Priority | Source |
+|---|---|---|---|
+| FR-42 | The system shall show the current book and the number of finished books on the Profile screen. | Could | SR-1 |
+| FR-43 | The system shall let a new Member pick favorite genres after registration (onboarding). The Member can skip it. | Should | SR-1, SR-6 |
+| FR-44 | The system shall let a Member save a book to a Saved list. | Should | SR-2 |
+| FR-45 | The system shall let a Member mark a book as finished and shall show a Finished list. | Could | Change 1.1 |
+| FR-46 | The system shall provide a Settings screen (for example reading text size). | Should | SR-1 |
+| FR-47 | The system shall show a Notifications screen with subscription reminders (subscription ending soon, subscription ended). | Could | Change 1.1 |
+
+#### Free and Premium Access and Subscription
+| ID | Requirement | Priority | Source |
+|---|---|---|---|
+| FR-48 | The system shall show on the book detail screen whether the Member can read the book. | Must | Change 1.1 |
+| FR-49 | The system shall let any logged-in Member read Free books and use all AI features on them at no cost. | Must | Change 1.1 |
+| FR-50 | For a Premium book without an active subscription, the system shall show a lock card and a Subscribe button instead of Read. The server (security rules) shall also refuse the chapter text, not only the screen. | Must | Change 1.1 |
+| FR-51 | For a locked Premium book, the system shall show the book information and a description-based AI summary only. | Should | Change 1.1 |
+| FR-52 | The system shall provide a Subscription screen that shows the plan, the price, the 30-day period, what it unlocks, and the Member's status and end date. | Must | Change 1.1 |
+| FR-53 | The system shall provide a simulated checkout labelled "Demo payment" with no card fields and no real payment data. | Must | Change 1.1 |
+| FR-54 | When the subscription end date has passed, the system shall lock Premium books again and keep the Member's reading progress and saved books. | Must | Change 1.1 |
+| FR-55 | The system shall let a Member renew by subscribing again. The new period is added after the current end date. | Should | Change 1.1 |
+| FR-56 | The system shall show the subscription status on the Profile screen. | Should | Change 1.1 |
+| FR-57 | The system shall remind a Member before the subscription ends. | Could | Change 1.1 |
+
+#### Admin: Plan Price and Subscriptions
+| ID | Requirement | Priority | Source |
+|---|---|---|---|
+| FR-58 | The system shall let an Admin set the price of the plan. | Should | SR value (library staff) |
+| FR-59 | The system shall let an Admin list Members with their subscription status. | Should | SR value (library staff) |
+| FR-60 | The system shall let an Admin activate, extend, or end the subscription of a Member (for example after payment at the library desk). | Should | SR value (library staff) |
 
 ### 3.2 Non-Functional Requirements
 
@@ -148,8 +189,8 @@ Numbers marked as **target** are goals to be verified in testing.
 | NFR-04 | Reliability | The app shall not crash when there is no internet, an empty result, or an API failure; it shall show a clear error message. |
 | NFR-05 | Security | Passwords shall never be stored or shown in plain text. Authentication shall be handled by a trusted service or library. |
 | NFR-06 | Security | API keys shall not be stored in the public repository (kept in `local.properties`). |
-| NFR-07 | Security | A Member shall not access Admin functions, and shall see only their own loans and profile. |
-| NFR-08 | Privacy | The system shall collect only the data it needs (name, email, borrowing data) and use sample data for testing. |
+| NFR-07 | Security | A Member shall not access Admin functions, and shall see only their own profile, reading data, and subscription. |
+| NFR-08 | Privacy | The system shall collect only the data it needs (name, email, reading data, subscription data) and use sample data for testing. |
 | NFR-09 | Transparency | AI output shall always be marked as AI-generated and possibly inaccurate (see FR-28). |
 | NFR-10 | Legal | Full book text shall be used only for public-domain books. |
 | NFR-11 | Compatibility | The app shall run on Android phones with the minimum version defined in the Design phase. |
@@ -163,17 +204,20 @@ Numbers marked as **target** are goals to be verified in testing.
 |---|---|
 | User interface | Android app with Material Design 3 and bottom navigation (Home, Search, AI, My Books, Profile). Final screens are defined in the Design phase. |
 | Hardware | Phone camera (ISBN scan); internet connection. |
-| Software | Google Books API, Open Library API, Project Gutenberg (text), Gemini API, ML Kit Barcode Scanning. Storage and authentication service to be chosen in Design. |
+| Software | Google Books API, Open Library API, Project Gutenberg (text), Gemini API, ML Kit Barcode Scanning. Firebase Authentication, Cloud Firestore, and Firebase AI Logic (Gemini). |
 | Communication | Secure internet connection (HTTPS) to external services. |
 
 ### 3.4 Data Requirements (logical)
 | Entity | Main data |
 |---|---|
-| User | id, name, email, role (Member/Admin), favorite genres |
-| Book | id, title, author, ISBN, genre, description, cover, total copies, available copies, text available (yes/no) |
-| Chapter | book id, chapter number, title, text (only for public-domain books) |
-| Loan | id, user, book, borrow date, due date, return date, renewal count |
-| Reservation | id, user, book, date, status |
+| User | id, name, email, role (Member/Admin), favorite genres, onboarding done |
+| Book | id, title, author, ISBN, genre, description, cover (optional), access type (Free/Premium), full text available (yes/no), chapter count |
+| Chapter | book id, chapter number, title, text as paragraphs (only for public-domain books), optional stored summary |
+| Subscription | user, start date, end date, status (active/ended), started by (Member/Admin) |
+| Plan | name, price, period in days (30) |
+| Reading progress | user, book, chapter, paragraph, finished (yes/no) |
+| Saved book | user, book |
+| Notification | user, type (subscription ending or ended), end date, created date, read (yes/no) |
 
 ## 4. Use Cases
 
@@ -182,26 +226,27 @@ Numbers marked as **target** are goals to be verified in testing.
 |---|---|---|
 | UC-01 | Register and log in | Member, Admin |
 | UC-02 | Search and view a book | Member |
-| UC-03 | Borrow a book | Member |
-| UC-04 | Reserve a book | Member |
+| UC-03 | Subscribe to read a Premium book | Member |
+| UC-04 | (Removed in 1.1: reserve a book) | - |
 | UC-05 | Get an AI book summary | Member |
 | UC-06 | Get an AI recommendation | Member |
 | UC-07 | Scan an ISBN | Member, Admin |
 | UC-08 | Add or edit a book | Admin |
-| UC-09 | Record a book return | Admin |
+| UC-09 | Manage Member subscriptions | Admin |
+| UC-10 | Read a book with AI help | Member |
 
 ### 4.2 Main Use Cases
 
-**UC-03 Borrow a book**
-- Actor: Member. Precondition: Member is logged in.
-- Main flow: (1) Member opens a book detail screen. (2) System shows that a copy is available. (3) Member taps Borrow. (4) System creates the loan, sets the due date, and reduces available copies. (5) System confirms and shows the due date.
-- Alternate flow: No copy available → system offers Reserve (UC-04). Member has reached the borrow limit or has an overdue loan → system shows a message and does not borrow.
-- Related: FR-11, FR-14, FR-18.
+**UC-03 Subscribe to read a Premium book**
+- Actor: Member. Precondition: Member is logged in and has no active subscription (or wants to renew).
+- Main flow: (1) Member opens a Premium book and sees the lock card. (2) Member taps Subscribe to read. (3) System shows the Subscription screen with the plan, price, 30 days, and what it unlocks. (4) Member continues to the checkout and confirms the "Demo payment". (5) System creates or extends the subscription and shows the end date. (6) Member can now read Premium books.
+- Alternate flow: Subscription already active -> system shows the status and end date; subscribing again adds a new period after the current end date (FR-55). Checkout fails (no internet or service error) -> system shows an error message and nothing changes.
+- Related: FR-48 to FR-56.
 
 **UC-05 Get an AI book summary**
 - Actor: Member. Precondition: Member is logged in and has internet.
 - Main flow: (1) Member opens a book and taps Summarize. (2) Member chooses Whole book, Chapter, or Page range. (3) System gets the matching text. (4) System sends the request to the AI service and shows a loading state. (5) System shows the summary with the notice "AI-generated, may be inaccurate". (6) Member may ask follow-up questions in the chat.
-- Alternate flow: Book has no full text → system gives a description-based summary and says so. AI service fails or limit reached → system shows an error message and lets the user retry later.
+- Alternate flow: Book has no full text → system gives a description-based summary and says so (the same applies to a locked Premium book). AI service fails or limit reached → system shows an error message and lets the user retry later.
 - Related: FR-24 to FR-30.
 
 **UC-06 Get an AI recommendation**
@@ -222,10 +267,24 @@ Numbers marked as **target** are goals to be verified in testing.
 - Alternate flow: Required field missing or ISBN already exists → system shows an error and does not save.
 - Related: FR-31, FR-32, FR-35.
 
+**UC-09 Manage Member subscriptions**
+- Actor: Admin. Precondition: Admin is logged in.
+- Main flow: (1) Admin opens Subscribers from the Admin tools. (2) System lists Members with their subscription status (active until a date, ended, or none) and lets the Admin search. (3) Admin selects a Member and chooses Activate, Extend, or End. (4) System updates the subscription and shows the new status.
+- Alternate flow: Service error or no internet -> system shows an error message and nothing changes. The Admin can also set the plan price from the Admin tools (FR-58).
+- Related: FR-58 to FR-60.
+
+**UC-10 Read a book with AI help**
+- Actor: Member. Precondition: Member is logged in, the book has full text, and the Member can read it (Free book, or Premium book with an active subscription).
+- Main flow: (1) Member taps Read on the book detail screen. (2) System opens the Reader at the saved position. (3) Member reads and moves between chapters; the system saves the position. (4) Member taps the floating AI button and chooses: summarize this chapter, recap so far, explain this part, or ask a question. (5) System sends only the text up to the reading position to the AI service and shows the answer with the notice "AI-generated, may be inaccurate".
+- Alternate flow: AI service fails or the limit is reached -> system shows an error message and lets the Member retry later.
+- Related: FR-28, FR-30, FR-36 to FR-41.
+
 ## 5. Requirements Summary
 | Type | Count | Must | Should | Could |
 |---|---|---|---|---|
-| Functional (FR-01 to FR-35) | 35 | 14 | 14 | 7 |
+| Functional (FR-01 to FR-60, 50 in use) | 50 | 18 | 21 | 11 |
 | Non-functional (NFR-01 to NFR-14) | 14 | — | — | — |
+
+FR-11 to FR-18, FR-33, and FR-34 were removed in version 1.1 (borrowing and reservation). Their IDs are kept so that the RTM and the Test Plan stay consistent.
 
 Priorities may change only through a team decision recorded in this document. The Requirements Traceability Matrix (RTM) will link each requirement to design, code, and test cases.
