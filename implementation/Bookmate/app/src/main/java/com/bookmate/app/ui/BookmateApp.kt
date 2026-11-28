@@ -25,6 +25,7 @@ import com.bookmate.app.ui.admin.ManageBooksScreen
 import com.bookmate.app.ui.admin.PlanPriceScreen
 import com.bookmate.app.ui.admin.SubscribersScreen
 import com.bookmate.app.ui.notifications.NotificationsScreen
+import com.bookmate.app.ui.scan.ScanScreen
 import com.bookmate.app.ui.auth.LoginScreen
 import com.bookmate.app.ui.home.HomeScreen
 import com.bookmate.app.ui.subscription.CheckoutScreen
@@ -220,7 +221,16 @@ fun BookmateApp() {
                     }
                 )
             }
-            placeholder(Routes.SCAN, R.string.screen_scan)
+            composable(Routes.SCAN) {
+                ScanScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenBook = { bookId ->
+                        navController.navigate(Routes.bookDetail(bookId)) {
+                            popUpTo(Routes.SCAN) { inclusive = true }
+                        }
+                    }
+                )
+            }
             composable(Routes.SETTINGS) {
                 SettingsScreen(
                     onBack = { navController.popBackStack() },

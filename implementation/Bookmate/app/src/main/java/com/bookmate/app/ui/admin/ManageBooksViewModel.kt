@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookmate.app.R
+import com.bookmate.app.util.failureMessageRes
 import com.bookmate.app.domain.model.Book
 import com.bookmate.app.domain.repository.BookRepository
 import com.bookmate.app.util.filterBooks
@@ -49,7 +50,7 @@ class ManageBooksViewModel @Inject constructor(
                     _uiState.update { refreshed(it).copy(isLoading = false) }
                 }
                 .onFailure {
-                    _uiState.update { it.copy(isLoading = false, errorRes = R.string.error_unknown) }
+                    _uiState.update { it.copy(isLoading = false, errorRes = failureMessageRes()) }
                 }
         }
     }
@@ -81,7 +82,7 @@ class ManageBooksViewModel @Inject constructor(
                 }
                 .onFailure {
                     _uiState.update {
-                        it.copy(confirmBook = null, isRemoving = false, errorRes = R.string.error_unknown)
+                        it.copy(confirmBook = null, isRemoving = false, errorRes = failureMessageRes())
                     }
                 }
         }

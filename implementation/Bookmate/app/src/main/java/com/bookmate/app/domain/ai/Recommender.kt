@@ -34,7 +34,7 @@ class Recommender @Inject constructor(
             catalog, favoriteGenres, recent.map { it.id }.toSet(), request, MAX_ITEMS
         )
 
-        if (!canUseAi()) return RecommendationOutcome(fallback(), fromAi = false, aiError = AiError.LIMIT)
+        if (!canUseAi()) return RecommendationOutcome(fallback(), fromAi = false, aiError = AiError.DAILY_CAP)
 
         val prompt = PromptBuilder.recommendation(
             max = MAX_ITEMS,

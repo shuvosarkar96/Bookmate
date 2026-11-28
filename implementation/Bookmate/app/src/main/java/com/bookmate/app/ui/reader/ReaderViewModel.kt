@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookmate.app.R
+import com.bookmate.app.util.failureMessageRes
 import com.bookmate.app.domain.model.AccessDeniedException
 import com.bookmate.app.domain.model.Book
 import com.bookmate.app.domain.model.Chapter
@@ -107,7 +108,7 @@ class ReaderViewModel @Inject constructor(
             val bookResult = bookRepository.getBook(bookId)
             val book = bookResult.getOrNull()
             if (bookResult.isFailure) {
-                fail(R.string.error_unknown)
+                fail(failureMessageRes())
                 return@launch
             }
             if (book == null) {
@@ -189,7 +190,7 @@ class ReaderViewModel @Inject constructor(
         chapterRepository.getChapter(bookId, number)
             .onSuccess { chapter ->
                 if (chapter == null) {
-                    fail(R.string.error_unknown)
+                    fail(failureMessageRes())
                 } else {
                     currentParagraph = paragraph
                     _uiState.update {
@@ -204,7 +205,7 @@ class ReaderViewModel @Inject constructor(
                         it.copy(isLoading = false, chapterLoading = false, locked = true)
                     }
                 } else {
-                    fail(R.string.error_unknown)
+                    fail(failureMessageRes())
                 }
             }
     }

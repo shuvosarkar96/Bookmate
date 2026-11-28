@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookmate.app.R
+import com.bookmate.app.util.failureMessageRes
 import com.bookmate.app.domain.model.Plan
 import com.bookmate.app.domain.repository.SubscriptionRepository
 import com.bookmate.app.util.formatDate
@@ -40,7 +41,7 @@ class SubscriptionViewModel @Inject constructor(
             val planResult = repository.getPlan()
             val subResult = repository.getMySubscription()
             if (planResult.isFailure || subResult.isFailure) {
-                _uiState.update { it.copy(isLoading = false, errorRes = R.string.error_unknown) }
+                _uiState.update { it.copy(isLoading = false, errorRes = failureMessageRes()) }
                 return@launch
             }
             val subscription = subResult.getOrNull()
@@ -55,7 +56,7 @@ class SubscriptionViewModel @Inject constructor(
                     plan = planResult.getOrNull(),
                     status = status,
                     endDateText = subscription?.let { s -> formatDate(s.endDate) }.orEmpty(),
-                    errorRes = if (planResult.getOrNull() == null) R.string.error_unknown else null
+                    errorRes = if (planResult.getOrNull() == null) failureMessageRes() else null
                 )
             }
         }

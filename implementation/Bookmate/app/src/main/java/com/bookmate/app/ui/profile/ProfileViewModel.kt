@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookmate.app.R
+import com.bookmate.app.util.failureMessageRes
 import com.bookmate.app.domain.ai.AiChatSession
 import com.bookmate.app.domain.model.AppUser
 import com.bookmate.app.domain.model.Book
@@ -54,7 +55,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             val user = authRepository.currentUser().getOrNull()
             if (user == null) {
-                _uiState.update { it.copy(isLoading = false, errorRes = R.string.error_unknown) }
+                _uiState.update { it.copy(isLoading = false, errorRes = failureMessageRes()) }
                 return@launch
             }
             val subscription = subscriptionRepository.getMySubscription().getOrNull()

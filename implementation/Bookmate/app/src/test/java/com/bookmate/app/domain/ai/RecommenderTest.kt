@@ -89,7 +89,7 @@ class RecommenderTest {
         val ai = RecommenderFakeAi(listOf(Result.success(valid)))
         val outcome = run(ai, canUse = false)
         assertFalse(outcome.fromAi)
-        assertEquals(AiError.LIMIT, outcome.aiError)
+        assertEquals(AiError.DAILY_CAP, outcome.aiError)
         assertEquals(0, ai.calls)
     }
 

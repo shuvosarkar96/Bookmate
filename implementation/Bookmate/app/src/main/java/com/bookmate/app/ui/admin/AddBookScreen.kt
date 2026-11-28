@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
@@ -114,6 +115,13 @@ fun AddBookScreen(
                     onValueChange = viewModel::onIsbnChange,
                     placeholder = stringResource(R.string.add_book_isbn)
                 )
+                if (!state.isEdit) {
+                    FillByIsbn(
+                        isLooking = state.isLookingUp,
+                        enabled = !state.isSaving && !state.isLoading,
+                        onClick = viewModel::onFillByIsbnClick
+                    )
+                }
                 BookmateTextField(
                     value = state.title,
                     onValueChange = viewModel::onTitleChange,
@@ -160,8 +168,14 @@ fun AddBookScreen(
                         color = MaterialTheme.colorScheme.error
                     )
                 }
-                state.savedTitle?.let { title ->
+                state.noteRes?.let { noteRes ->
                     Text(
+                        text = stringResource(noteRes, state.noteArg),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                state.savedTitle?.let { title ->                    Text(
                         text = stringResource(R.string.add_book_saved, title),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary
@@ -188,8 +202,29 @@ fun AddBookScreen(
 }
 
 @Composable
-private fun GenreField(
-    selected: Genre?,
+private fun FillByIsbn(isLooking: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (isLooking) {
+            CircularProgressIndicator(color = Green, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.size(8.dp))
+        }
+        Text(
+            text = stringResource(R.string.add_book_fill),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (enabled && !isLooking) DarkGreen else TextSecondary,
+            modifier = Modifier
+                .clickable(enabled = enabled && !isLooking, onClick = onClick)
+                .padding(vertical = 4.dp, horizontal = 4.dp)
+        )
+    }
+}
+
+@Composable
+private fun GenreField(    selected: Genre?,
     fallbackText: String,
     onSelect: (Genre) -> Unit,
     modifier: Modifier = Modifier

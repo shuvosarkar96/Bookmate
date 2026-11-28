@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookmate.app.R
+import com.bookmate.app.util.failureMessageRes
 import com.bookmate.app.domain.model.AuthException
 import com.bookmate.app.domain.repository.AuthRepository
 import com.bookmate.app.ui.auth.messageRes
@@ -46,7 +47,7 @@ class EditProfileViewModel @Inject constructor(
         viewModelScope.launch {
             val user = authRepository.currentUser().getOrNull()
             if (user == null) {
-                _uiState.update { it.copy(isLoading = false, errorRes = R.string.error_unknown) }
+                _uiState.update { it.copy(isLoading = false, errorRes = failureMessageRes()) }
                 return@launch
             }
             otherGenreIds = user.favoriteGenres.filter { id -> Genre.entries.none { it.id == id } }

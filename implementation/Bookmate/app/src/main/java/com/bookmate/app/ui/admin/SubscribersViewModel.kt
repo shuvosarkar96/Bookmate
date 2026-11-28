@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bookmate.app.R
+import com.bookmate.app.util.failureMessageRes
 import com.bookmate.app.domain.model.MemberSubscription
 import com.bookmate.app.domain.model.Subscription
 import com.bookmate.app.domain.repository.AdminRepository
@@ -60,7 +61,7 @@ class SubscribersViewModel @Inject constructor(
                     _uiState.update { refreshed(it).copy(isLoading = false, periodDays = days) }
                 }
                 .onFailure {
-                    _uiState.update { it.copy(isLoading = false, errorRes = R.string.error_unknown) }
+                    _uiState.update { it.copy(isLoading = false, errorRes = failureMessageRes()) }
                 }
         }
     }
@@ -112,7 +113,7 @@ class SubscribersViewModel @Inject constructor(
                     }
                 }
                 .onFailure {
-                    _uiState.update { it.copy(busyUserId = null, errorRes = R.string.error_unknown) }
+                    _uiState.update { it.copy(busyUserId = null, errorRes = failureMessageRes()) }
                 }
         }
     }
