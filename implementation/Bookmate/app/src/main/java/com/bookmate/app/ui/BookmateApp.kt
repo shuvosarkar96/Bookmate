@@ -43,6 +43,9 @@ import com.bookmate.app.ui.settings.SettingsScreen
 import com.bookmate.app.ui.auth.RegisterScreen
 import com.bookmate.app.ui.onboarding.OnboardingScreen
 import com.bookmate.app.ui.splash.SplashScreen
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import com.bookmate.app.ui.components.BookmateBottomNav
 import com.bookmate.app.ui.navigation.Routes
 import com.bookmate.app.ui.navigation.route
@@ -289,6 +292,10 @@ fun BookmateApp() {
         }
 
         if (currentTab != null) {
+            val navBottom = maxOf(
+                24.dp,
+                WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 8.dp
+            )
             BookmateBottomNav(
                 selected = currentTab,
                 onSelect = { tab ->
@@ -303,7 +310,7 @@ fun BookmateApp() {
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(horizontal = Dimens.NavSideMargin)
-                    .padding(bottom = 24.dp)
+                    .padding(bottom = navBottom)
             )
         }
     }

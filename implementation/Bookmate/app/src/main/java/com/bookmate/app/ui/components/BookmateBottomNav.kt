@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bookmate.app.R
@@ -84,23 +85,33 @@ fun BookmateBottomNav(
 @Composable
 private fun NavItem(tab: BottomNavTab, selected: Boolean, onClick: () -> Unit) {
     val background = if (selected) NavActive else Color.Transparent
-    Column(
+    Box(
         modifier = Modifier
             .size(60.dp)
-            .clip(CircleShape)
-            .background(background)
-            .clickable(role = Role.Tab, onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .semantics(mergeDescendants = true) {},
+        contentAlignment = Alignment.Center
     ) {
-        NavIcon(tab)
-        Text(
-            text = stringResource(tab.labelRes),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-            color = TextPrimary,
-            maxLines = 1
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .clip(CircleShape)
+                .background(background)
+                .clickable(role = Role.Tab, onClick = onClick)
         )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            NavIcon(tab)
+            Text(
+                text = stringResource(tab.labelRes),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                color = TextPrimary,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
     }
 }
 
