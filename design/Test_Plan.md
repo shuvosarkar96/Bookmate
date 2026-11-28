@@ -111,9 +111,9 @@ Type: **U** unit, **E** emulator, **UI** UI test, **M** manual, **R** review. Pr
 | TC-04 | FR-04 | Could | Use "Forgot password" with a registered and an unknown email. | A reset email is sent for the registered one; a clear message for the unknown one. | M |
 | TC-05 | FR-05 | Must | Log in as Member, then as Admin. | Member sees no Admin screens; Admin sees Admin screens. | M, E |
 | TC-06 | FR-06 | Must | Search by title, by author, and by ISBN. | Matching books are shown for each search. | M, U |
-| TC-07 | FR-07 | Should | Filter by genre, and by "Available". | Only matching books are listed. | M, U |
+| TC-07 | FR-07 | Should | Filter by genre, and by access type (Free or Premium). | Only matching books are listed. | M, U |
 | TC-08 | FR-08 | Should | Open Home. | New and popular books are shown. | M |
-| TC-09 | FR-09 | Must | Open a book. | Cover or placeholder, title, author, genre, description, and availability are shown. | M |
+| TC-09 | FR-09 | Must | Open a book. | Cover or placeholder, title, author, genre, description, and the Free or Premium label are shown. | M |
 | TC-10 | FR-10 | Must | Search for text that matches nothing. | A clear "no result" message; no crash. | M, U |
 | TC-11 | FR-11 | - | Removed in 1.1. | Loans and reservations are not part of the app. | - |
 | TC-12 | FR-12 | - | Removed in 1.1. | Loans and reservations are not part of the app. | - |

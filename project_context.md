@@ -9,7 +9,7 @@ A smart library Android app with AI integration. It is a university semester fin
 - GitHub for version control
 
 ## Core features
-1. Library basics: register/login, search and browse books (title, author, genre), book detail with availability, borrow/reserve, my borrowed books (due date, renew).
+1. Library basics: register/login, search and browse books (title, author, genre, Free or Premium), book detail with a read-or-lock state, subscription (30 days, simulated Demo payment), Admin management of the plan price and Member subscriptions.
 2. AI recommendation assistant: suggests books to the user. A simple rule-based approach (genre/tag matching) is acceptable.
 3. AI book chatbot: the user selects a whole book, a chapter, or a page range and asks for a summary, then can ask follow-up questions about that part.
 4. ISBN barcode scanning with ML Kit (on-device) to look up a book.
