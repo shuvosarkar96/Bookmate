@@ -78,13 +78,13 @@ Library versions are chosen when the Android project is created, using the curre
 |---|---|---|---|---|
 | Account and profile | SCR-01, 02, 03, 11, 13 | AuthViewModel, ProfileViewModel | AuthRepository, UserRepository | Firebase Authentication, Firestore, DataStore |
 | Catalog and search | SCR-04, 05, 06 | HomeViewModel, SearchViewModel, BookDetailViewModel | BookRepository | Firestore, Google Books and Open Library |
-| Subscription | SCR-06, SCR-11, new screens | CheckoutViewModel | SubscriptionRepository | Firestore |
+| Subscription | SCR-06, SCR-11, new screens | SubscriptionViewModel, CheckoutViewModel | SubscriptionRepository | Firestore |
 | Saved and finished | SCR-12 | LibraryListsViewModel | ReadingRepository | Firestore |
 | Reader and progress | SCR-07 | ReaderViewModel | ReadingRepository, ChapterRepository | Firestore |
 | AI chat and Reader AI | SCR-08, 09 | AiChatViewModel | AiRepository | AiService (Firebase AI Logic) |
 | AI recommendation | SCR-04, AI tab | RecommendViewModel | AiRepository, BookRepository | AiService, Firestore |
 | ISBN scan | SCR-14 | ScanViewModel | ScanRepository, BookRepository | ML Kit, book APIs |
-| Admin | SCR-15, new screens | AdminViewModel, SubscribersViewModel | BookRepository, AdminRepository | Firestore, book APIs |
+| Admin | SCR-15, new screens | AddBookViewModel, ManageBooksViewModel, PlanPriceViewModel, SubscribersViewModel | BookRepository, AdminRepository | Firestore, book APIs |
 
 ## 6. Data Flows
 
