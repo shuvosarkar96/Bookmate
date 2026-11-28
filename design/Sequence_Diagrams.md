@@ -85,92 +85,93 @@ sequenceDiagram
   end
 ```
 
-### 3.3 Borrow a book (UC-03)
+### 3.3 Subscribe to read a Premium book (UC-03)
+```mermaid
+sequenceDiagram
+  autonumber
+  actor M as Member
+  participant S as Subscription and Checkout screens
+  participant VM as CheckoutViewModel
+  participant SR as SubscriptionRepository
+  participant FS as Firestore
+  M->>S: Open the Subscription screen from a locked Premium book
+  S->>VM: Load
+  VM->>SR: Load plan and subscription
+  SR->>FS: Read config/plan and subscriptions/uid
+  FS-->>SR: Plan and current subscription or none
+  SR-->>VM: Plan, status, end date
+  VM-->>S: Show plan, price, 30 days, what it unlocks, status
+  M->>S: Tap Subscribe and confirm the Demo payment
+  S->>VM: Subscribe
+  VM->>SR: Subscribe
+  Note over SR: New end date is 30 days after the current end date if still active, otherwise 30 days after now
+  SR->>FS: Write subscriptions/uid with status active and startedBy member
+  alt Rules accept (own document, end date at most 65 days ahead)
+    FS-->>SR: Saved
+    SR-->>VM: Success
+    VM-->>S: Show the new end date
+  else Rules refuse or no connection
+    FS-->>SR: Error
+    SR-->>VM: Error
+    VM-->>S: Show an error message, nothing changes
+  end
+```
+
+### 3.4 Open a book: access check and Premium lock (UC-03, UC-10)
 ```mermaid
 sequenceDiagram
   autonumber
   actor M as Member
   participant S as Book Detail screen
   participant VM as BookDetailViewModel
-  participant UC as BorrowBook use case
-  participant LR as LoanRepository
   participant FS as Firestore
-  M->>S: Tap Borrow
-  S->>VM: borrow(bookId)
-  VM->>UC: execute(bookId)
-  UC->>LR: hasOverdueLoan(userId)
-  LR->>FS: Query active loans past due date
-  FS-->>LR: Result
-  alt Member has an overdue loan
-    LR-->>UC: Yes
-    UC-->>VM: Error overdue
-    VM-->>S: Show message
-  else No overdue loan
-    UC->>LR: borrow(bookId)
-    LR->>FS: Start transaction
-    Note over LR,FS: Check availableCopies above 0 and activeLoanCount below 3
-    alt Rules pass
-      LR->>FS: Create loan, availableCopies minus 1, activeLoanCount plus 1
-      FS-->>LR: Committed
-      LR-->>UC: Loan with due date
-      UC-->>VM: Success
-      VM-->>S: Show due date
-    else No copy or limit reached
-      FS-->>LR: Rule failed
-      LR-->>UC: Error
-      UC-->>VM: Error
-      VM-->>S: Show message, offer Reserve if no copy
-    end
+  M->>S: Open a book
+  S->>VM: Load the book
+  VM->>FS: Read the book and subscriptions/uid
+  FS-->>VM: Book (accessType) and subscription or none
+  VM->>VM: Member can read if the book is free, or the subscription is active (status active and end date in the future)
+  alt Member can read and the book has full text
+    VM-->>S: Show the Read button
+    M->>S: Tap Read
+    S->>FS: Read chapters (the security rules check access)
+    FS-->>S: Chapter text
+  else Premium book and no active subscription
+    VM-->>S: Show lock card, Subscribe button, description, and description-based AI summary
+    Note over S,FS: If the chapter text were requested anyway, the security rules refuse it
+  else No full text
+    VM-->>S: Show the book information without a Read button
   end
 ```
 
-### 3.4 Reserve a book (UC-04)
-```mermaid
-sequenceDiagram
-  autonumber
-  actor M as Member
-  participant S as Book Detail screen
-  participant VM as BookDetailViewModel
-  participant LR as LoanRepository
-  participant FS as Firestore
-  M->>S: Tap Reserve
-  S->>VM: reserve(bookId)
-  VM->>LR: reserve(bookId)
-  LR->>FS: Read the book and check no active loan and no waiting reservation for it
-  FS-->>LR: Result
-  alt Book has no available copy
-    LR->>FS: Create reservation with status waiting
-    FS-->>LR: Saved
-    LR-->>VM: Success
-    VM-->>S: Show You are in the queue
-  else Copy is available now
-    LR-->>VM: Error use Borrow instead
-    VM-->>S: Show message
-  end
-```
-
-### 3.5 Record a return, by Admin (UC-09)
+### 3.5 Manage a Member subscription, by Admin (UC-09)
 ```mermaid
 sequenceDiagram
   autonumber
   actor A as Admin
-  participant S as Admin loans screen
-  participant VM as AdminViewModel
-  participant LR as LoanRepository
+  participant S as Subscribers screen
+  participant VM as SubscribersViewModel
+  participant AR as AdminRepository
   participant FS as Firestore
-  A->>S: Choose a loan and tap Record return
-  S->>VM: recordReturn(loanId)
-  VM->>LR: recordReturn(loanId)
-  LR->>FS: Find oldest waiting reservation for the book
-  FS-->>LR: Reservation or none
-  LR->>FS: Start transaction
-  LR->>FS: Loan returned with returnDate, availableCopies plus 1, activeLoanCount minus 1
-  opt A waiting reservation exists
-    LR->>FS: Reservation ready, notification reservation_ready for that user
+  A->>S: Open Subscribers from the Admin tools
+  S->>VM: Load
+  VM->>AR: Load Members and their subscriptions
+  AR->>FS: Read users and subscriptions
+  FS-->>AR: Members and subscriptions
+  AR-->>VM: List with status (active until a date, ended, or none)
+  VM-->>S: Show the list and the search field
+  A->>S: Choose a Member and tap Activate, Extend, or End
+  S->>VM: Apply the action
+  VM->>AR: Write the subscription
+  AR->>FS: Write subscriptions/uid with startedBy admin (End sets status ended)
+  alt Saved
+    FS-->>AR: Saved
+    AR-->>VM: Success
+    VM-->>S: Show the new status
+  else Error or no connection
+    FS-->>AR: Error
+    AR-->>VM: Error
+    VM-->>S: Show an error message, nothing changes
   end
-  FS-->>LR: Committed
-  LR-->>VM: Success
-  VM-->>S: Show updated list
 ```
 
 ### 3.6 AI help while reading: Recap so far (UC-10)
