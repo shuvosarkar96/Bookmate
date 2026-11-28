@@ -73,4 +73,4 @@ The first run downloads the emulator (about 140 MB). Expected result: `pass 55`,
 - The recommendation history uses only the latest in-progress book. "Recommended for you" on Home is rule-based.
 - An access-denied error from Firestore is shown as a generic error message.
 - The plan price screen has no "Try again" button when loading the plan fails.
-- Older project documents (SRS, RTM, Database Design) still describe loans and reservations. The app has no borrowing or reservations.
+- The documents in `planning\` are kept as history and may still describe the first version (loans and reservations). The documents in `analysis\` and `design\` match the finished app.
