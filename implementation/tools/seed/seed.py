@@ -1,6 +1,6 @@
-"""Bookmate demo-data seed tool.
+r"""Bookmate demo-data seed tool.
 
-Part B: config/plan, 4 demo accounts, 3 description-only books.
+Part B: config/plan, 4 demo accounts, 9 full-text books (public domain).
 Safe to run more than once. Run:  .venv\Scripts\python.exe seed.py [--only plan|accounts|books]
 """
 import argparse
@@ -25,44 +25,7 @@ PLAN = {
     "periodDays": 30,
 }
 
-DESCRIPTION_ONLY_BOOKS = [
-    {
-        "id": "atomic-habits",
-        "title": "Atomic Habits",
-        "author": "James Clear",
-        "isbn": "9780735211292",
-        "genre": "Self-help",
-        "accessType": "free",
-        "description": (
-            "A practical guide to building good habits and breaking bad ones "
-            "through small, steady changes that add up over time."
-        ),
-    },
-    {
-        "id": "clean-code",
-        "title": "Clean Code",
-        "author": "Robert C. Martin",
-        "isbn": "9780132350884",
-        "genre": "Technology",
-        "accessType": "premium",
-        "description": (
-            "A guide to writing readable, maintainable software, with examples "
-            "of how to name, structure and improve code."
-        ),
-    },
-    {
-        "id": "a-brief-history-of-time",
-        "title": "A Brief History of Time",
-        "author": "Stephen Hawking",
-        "isbn": "9780553380163",
-        "genre": "Science",
-        "accessType": "premium",
-        "description": (
-            "An introduction to the universe for general readers, from the Big "
-            "Bang to black holes and the search for a unified theory."
-        ),
-    },
-]
+DESCRIPTION_ONLY_BOOKS = []  # none: every seeded book has full text
 
 ACCOUNTS = [
     {
