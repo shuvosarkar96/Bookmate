@@ -83,7 +83,7 @@ Library versions are chosen when the Android project is created, using the curre
 | Reader and progress | SCR-07 | ReaderViewModel | ReadingRepository, ChapterRepository | Firestore |
 | AI chat and Reader AI | SCR-08, 09 | AiChatViewModel | AiRepository | AiService (Firebase AI Logic) |
 | AI recommendation | SCR-04, AI tab | RecommendViewModel | AiRepository, BookRepository | AiService, Firestore |
-| ISBN scan | SCR-14 | ScanViewModel | ScanRepository, BookRepository | ML Kit, book APIs |
+| ISBN scan | SCR-14 | ScanViewModel | IsbnLookupRepository | ML Kit, book APIs |
 | Admin | SCR-15, new screens | AddBookViewModel, ManageBooksViewModel, PlanPriceViewModel, SubscribersViewModel | BookRepository, AdminRepository | Firestore, book APIs |
 
 ## 6. Data Flows

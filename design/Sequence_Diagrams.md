@@ -278,13 +278,13 @@ sequenceDiagram
   actor U as Member or Admin
   participant S as Scan screen
   participant VM as ScanViewModel
-  participant SR as ScanRepository
-  participant BR as BookRepository
+  participant SR as ML Kit scanner
+  participant BR as IsbnLookupRepository
   participant WEB as Google Books and Open Library
   U->>S: Open Scan
   S->>SR: Start ML Kit scanner
   SR-->>VM: ISBN
-  VM->>BR: findByIsbn(isbn)
+  VM->>BR: Look up the ISBN
   BR->>BR: Search catalog in Firestore
   alt Found in catalog
     BR-->>VM: Book
