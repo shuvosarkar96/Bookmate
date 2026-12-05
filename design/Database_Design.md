@@ -80,10 +80,31 @@ erDiagram
 | userId | string | The Member (same as the document ID) |
 | startDate, endDate | timestamp | Subscription period |
 | status | string | `active` or `ended` |
-| startedBy | string | `member` (simulated checkout) or `admin` (activated or extended by the Admin) |
+| startedBy | string | `code` (redeemed with a code), `admin` (activated or extended by the Admin), or `member` (old simulated checkout, no longer accepted by the rules) |
+| codeId | string | The redeem code that was used (only when `startedBy` is `code`) |
 | updatedAt | timestamp | Last change |
 
 A subscription is **active** when `status` is `active` and `endDate` is later than now (FR-54). Premium text is readable only then.
+
+### 4.5a `redeemCodes/{code}`
+The document ID is the code: 12 characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, shown as XXXX-XXXX-XXXX. Only the owners create codes.
+| Field | Type | Description |
+|---|---|---|
+| forUid, forEmail | string | The Member the code was issued for. Only this account can read and redeem it |
+| status | string | `unused` or `used` |
+| periodDays | number | Days of Premium the code gives (30) |
+| expiresAt | timestamp | Last moment the code can be redeemed (14 days after it is issued) |
+| createdAt, createdBy | timestamp, string | When the code was issued and by what (`seed-tool`) |
+| usedBy, usedAt | string, timestamp | Set when the code is redeemed |
+
+### 4.5b `codeRequests/{uid}`
+One request per Member. A Member can ask again after the request is `done`.
+| Field | Type | Description |
+|---|---|---|
+| userId | string | The Member (same as the document ID) |
+| status | string | `pending` (waiting for the owners) or `done` (a code was issued) |
+| createdAt | timestamp | When the Member asked |
+| doneAt | timestamp | When the owners issued a code (set by the seed tool) |
 
 ### 4.6 `config/plan`
 | Field | Type | Description |
@@ -125,8 +146,10 @@ AI chat messages are **not stored**. They exist only while the chat screen is op
 | Operation | Steps |
 |---|---|
 | Check access (FR-48, FR-50, FR-54) | A book is readable when `accessType` is `free`, or the Member has an active subscription (see 4.5), or the Member is an Admin. The app uses this test to show Read or Subscribe; the security rules apply the same test to the text. |
-| Subscribe or renew (FR-52, FR-53, FR-55) | After the simulated checkout, the Member writes their own `subscriptions/{uid}` with status `active` and `startedBy` `member`. If the subscription is still active, the new period is added after the current `endDate`; otherwise it starts now. |
+| Subscribe or renew (FR-52, FR-53, FR-55, FR-61) | The Member enters a redeem code in the checkout. The app reads `redeemCodes/{code}` (readable only by the account it was issued for), then in one batched write marks the code `used` (`usedBy`, `usedAt`) and writes `subscriptions/{uid}` with status `active`, `startedBy` `code` and `codeId`. If the subscription is still active, the new period is added after the current `endDate`; otherwise it starts now. |
 | Activate, extend, or end (FR-60), by Admin | The Admin writes the Member's `subscriptions/{uid}` (`startedBy` `admin`). Ending sets `status` to `ended`. |
+| Request a code (FR-62) | The Member creates `codeRequests/{uid}` with status `pending`. If a pending request exists, the app shows that it is already waiting; after `done`, the Member can set it to `pending` again. |
+| Issue a code (FR-63), by the owners | The seed tool (`seed.py --only codes`) creates `redeemCodes/{code}` for one account, for all Members, or for every pending request, and sets those requests to `done`. The owners send the code to the Member. |
 | Set plan price (FR-58), by Admin | The Admin updates `config/plan`. |
 | Add, edit, or remove a book (FR-31, FR-32), by Admin | The Admin writes `books/{bookId}` (with its `accessType`). |
 | Search (FR-06, FR-07) | The catalog is small, so the app loads the book list and filters on the device (title, author, genre, Free or Premium); ISBN search uses an exact match. `searchKeywords` allows a query-based search if the catalog grows. |
@@ -137,12 +160,14 @@ AI chat messages are **not stored**. They exist only while the chat screen is op
 **Design assumptions**
 | ID | Assumption |
 |---|---|
-| DA-01 | Payment is simulated, so a Member may write their own subscription document. The rules limit this to the Member's own document, status `active`, `startedBy` `member`, and an end date at most 65 days ahead. |
+| DA-01 | Payment is simulated, so the checkout alone cannot start Premium. The rules accept a Member's own subscription write only together with marking an unused, unexpired code issued for that Member as used, with `startedBy` `code`, status `active`, and an end date at most the code period plus 1 day (clock difference) after the current end date (or after now). |
 | DA-02 | There is one plan with a 30-day period. The price is set by the Admin in `config/plan`. |
 | DA-03 | Subscription notices are created on the device when the Notifications screen is opened. Background reminders (WorkManager) are not built. |
+| DA-04 | AI access is checked in the app (`AiChatViewModel.send`), not by the server, because the Gemini call is made from the app. The Premium chapter text is still protected by the rules. |
+| DA-05 | Redeem codes are created and handed out only by the owners (seed tool with the service-account key). A Member cannot list, create or change codes, except marking their own unused code as used together with the subscription write. |
 
 ## 6. Security Rules
-The rules enforce NFR-07 and protect Premium text (FR-50). This is the file `implementation/firebase/firestore.rules` as deployed. It is tested with the Firebase emulator: 55 automated tests, run with `npm test` in `implementation/firebase`.
+The rules enforce NFR-07 and protect Premium text (FR-50). This is the file `implementation/firebase/firestore.rules` as deployed. It is tested with the Firebase emulator: 75 automated tests, run with `npm test` in `implementation/firebase`.
 
 ```
 rules_version = '2';
@@ -164,6 +189,23 @@ service cloud.firestore {
       return isAdmin()
         || get(/databases/$(database)/documents/books/$(bookId)).data.accessType == 'free'
         || hasActiveSub();
+    }
+    function subPath(uid) { return /databases/$(database)/documents/subscriptions/$(uid); }
+    // A redemption is one batched write: the code is marked used and the subscription is written.
+    // The end date may pass the current end by the code period plus 1 day (clock difference).
+    function redeemOk(uid, data) {
+      let p = /databases/$(database)/documents/redeemCodes/$(data.codeId);
+      return exists(p)
+        && get(p).data.status == 'unused'
+        && get(p).data.forUid == uid
+        && get(p).data.expiresAt > request.time
+        && getAfter(p).data.status == 'used'
+        && getAfter(p).data.usedBy == uid
+        && data.endDate > request.time
+        && ((hasActiveSub()
+              && data.endDate <= get(subPath(uid)).data.endDate + duration.value(get(p).data.periodDays + 1, 'd'))
+            || (!hasActiveSub()
+              && data.endDate <= request.time + duration.value(get(p).data.periodDays + 1, 'd')));
     }
 
     match /users/{uid} {
@@ -190,12 +232,41 @@ service cloud.firestore {
     match /subscriptions/{uid} {
       allow read: if isOwner(uid) || isAdmin();
       allow write: if isAdmin();
-      // Payment is simulated, so a Member may write their OWN subscription (demo limitation):
+      // A Member gets Premium only by redeeming their own unused code (no demo write any more).
       allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['userId', 'startDate', 'endDate', 'status', 'startedBy', 'codeId', 'updatedAt'])
         && request.resource.data.userId == uid
-        && request.resource.data.startedBy == 'member'
+        && request.resource.data.startedBy == 'code'
         && request.resource.data.status == 'active'
-        && request.resource.data.endDate <= request.time + duration.value(65, 'd');
+        && redeemOk(uid, request.resource.data);
+    }
+    // The code is the document id. A Member can read only a code bound to their own account.
+    match /redeemCodes/{code} {
+      allow get: if isAdmin() || (signedIn() && resource.data.forUid == request.auth.uid);
+      allow list: if isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (signedIn()
+        && resource.data.forUid == request.auth.uid
+        && resource.data.status == 'unused'
+        && resource.data.expiresAt > request.time
+        && request.resource.data.status == 'used'
+        && request.resource.data.usedBy == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'usedBy', 'usedAt'])
+        && existsAfter(subPath(request.auth.uid))
+        && getAfter(subPath(request.auth.uid)).data.codeId == code);
+    }
+    // A Member asks the owners for a code. One document per account. The email is read from the account by the owner tool.
+    match /codeRequests/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isAdmin() || (isOwner(uid)
+        && request.resource.data.keys().hasOnly(['userId', 'status', 'createdAt'])
+        && request.resource.data.userId == uid
+        && request.resource.data.status == 'pending');
+      allow update: if isAdmin() || (isOwner(uid)
+        && resource.data.status == 'done'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'createdAt']));
+      allow delete: if isAdmin();
     }
     match /config/{doc} { allow read: if signedIn(); allow write: if isAdmin(); }
   }
@@ -203,7 +274,8 @@ service cloud.firestore {
 ```
 
 **Limits of these rules (known and accepted for the demo)**
-- Because payment is simulated, a Member can write their own subscription (up to 65 days ahead). A real payment backend would remove this.
+- Payment is simulated, so a redeem code replaces the payment check: Premium starts only with a code issued by the owners. The owners hand codes out by hand; there is no automatic mail or push notification to them. A real payment backend would replace the codes.
+- The subscription check for AI help runs in the app (DA-04). App Check for AI Logic is set to Unenforced; Google plans to enforce it on 2027-01-21.
 - Role changes are blocked for users; only the team changes a role in the Firebase console.
 - Free books can be read by any signed-in user; Premium text needs an active subscription or an Admin account.
 

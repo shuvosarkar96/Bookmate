@@ -67,9 +67,9 @@ This matrix links every requirement in the SRS to its source, use case, design s
 | FR-46 | Settings screen | Should | SR-1 | - | SCR-13 | TC-46 | - | - |
 | FR-47 | Notifications screen | Could | Change 1.1 | - | New screen (no SCR id) | TC-47 | - | - |
 | FR-48 | Show whether the Member can read the book | Must | Change 1.1 | UC-03 | SCR-06 | TC-62 | - | - |
-| FR-49 | Free books readable by any Member, AI included | Must | Change 1.1 | UC-10 | SCR-06, SCR-07 | TC-63 | - | - |
+| FR-49 | Free books readable by any Member (AI help needs a subscription, FR-64) | Must | Change 1.1 | UC-10 | SCR-06, SCR-07 | TC-63 | - | - |
 | FR-50 | Premium lock card and Subscribe button; text refused by security rules | Must | Change 1.1 | UC-03 | SCR-06 | TC-64 | - | - |
-| FR-51 | Description-based summary for a locked Premium book | Should | Change 1.1 | UC-05 | SCR-06, SCR-09 | TC-65 | - | - |
+| FR-51 | Locked Premium book shows book information only (AI summary needs a subscription, FR-64) | Should | Change 1.1 | UC-05 | SCR-06, SCR-09 | TC-65 | - | - |
 | FR-52 | Subscription screen | Must | Change 1.1 | UC-03 | New screen (no SCR id) | TC-66 | - | - |
 | FR-53 | Simulated checkout (Demo payment) | Must | Change 1.1 | UC-03 | New screen (no SCR id) | TC-67 | - | - |
 | FR-54 | Premium books lock again after the end date | Must | Change 1.1 | UC-03 | SCR-06, SCR-07 | TC-68 | - | - |
@@ -79,6 +79,10 @@ This matrix links every requirement in the SRS to its source, use case, design s
 | FR-58 | Admin sets the plan price | Should | SR-8 | UC-09 | New screen (no SCR id) | TC-72 | - | - |
 | FR-59 | Admin lists Members with subscription status | Should | SR-8 | UC-09 | New screen (no SCR id) | TC-73 | - | - |
 | FR-60 | Admin activates, extends, or ends a subscription | Should | SR-8 | UC-09 | New screen (no SCR id) | TC-74 | - | - |
+| FR-61 | Redeem a code to start or extend Premium; rules refuse a write without a valid code | Must | Team decision | UC-03 | New screen (no SCR id) | TC-75, TC-76 | - | - |
+| FR-62 | Request a code from the checkout | Should | Team decision | UC-03 | New screen (no SCR id) | TC-77 | - | - |
+| FR-63 | Owners issue codes with the seed tool | Should | Team decision | - | - | TC-78 | - | - |
+| FR-64 | AI help only with an active subscription | Must | Team decision | UC-10 | SCR-07, SCR-09 | TC-79 | - | - |
 
 ## 4. Non-Functional Requirements
 
@@ -134,7 +138,7 @@ FR-42, FR-44, FR-45, FR-46, FR-47, and FR-57 have no use case yet (see section 2
 
 | Item | Count |
 |---|---|
-| Functional requirements | 50 in use (Must 18, Should 21, Could 11); 10 removed in 1.1 |
+| Functional requirements | 54 in use (Must 20, Should 23, Could 11); 10 removed in 1.1; FR-61 to FR-64 were added after the v1.0 check |
 | Non-functional requirements | 14 |
 | Screen coverage | Counted for version 1.0 (47 requirements) and not recounted in 1.1. The new screens (Subscription, Checkout, Plan price, Subscribers, Notifications) have no SCR id yet. |
 | Requirements with code | Not filled in yet (the app is built; the Code column still shows "-") |
