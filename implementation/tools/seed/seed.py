@@ -1,11 +1,12 @@
 r"""Bookmate demo-data seed tool.
 
 Part B: config/plan, 4 demo accounts, 9 full-text books (public domain).
-Safe to run more than once. Run:  .venv\Scripts\python.exe seed.py [--only plan|accounts|books]
+Safe to run more than once. Run:  .venv\Scripts\python.exe seed.py [--only plan|accounts|books|fulltext|codes]
 """
 import argparse
 import getpass
 import re
+import secrets
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -220,10 +221,77 @@ def seed_accounts(db):
         print(f"account: {acc['email']} ({'auth user created' if created else 'auth user existed'}, {sub_text})")
 
 
+CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no I, L, O, 0, 1
+CODE_LENGTH = 12
+CODE_VALID_DAYS = 14  # how long a new code can be redeemed
+
+
+def new_code(db):
+    while True:
+        code = "".join(secrets.choice(CODE_ALPHABET) for _ in range(CODE_LENGTH))
+        if not db.collection("redeemCodes").document(code).get().exists:
+            return code
+
+
+def show_code(code):
+    return f"{code[:4]}-{code[4:8]}-{code[8:]}"
+
+
+def issue_code(db, uid, email, period_days):
+    code = new_code(db)
+    expires = datetime.now(timezone.utc) + timedelta(days=CODE_VALID_DAYS)
+    db.collection("redeemCodes").document(code).set(
+        {
+            "forUid": uid,
+            "forEmail": email,
+            "status": "unused",
+            "periodDays": period_days,
+            "expiresAt": expires,
+            "createdAt": firestore.SERVER_TIMESTAMP,
+            "createdBy": "seed-tool",
+        }
+    )
+    print(f"code: {email}  {show_code(code)}  (valid until {expires:%Y-%m-%d})")
+
+
+def seed_codes(db, emails, all_members):
+    plan = db.collection("config").document("plan").get().to_dict() or {}
+    period_days = int(plan.get("periodDays", 30))
+    issued = 0
+    for email in emails or []:
+        user = auth.get_user_by_email(email)
+        issue_code(db, user.uid, email, period_days)
+        issued += 1
+    if all_members:
+        now = datetime.now(timezone.utc)
+        for doc in db.collection("users").where("role", "==", "member").stream():
+            has_open = any(
+                c.to_dict().get("status") == "unused" and c.to_dict().get("expiresAt") > now
+                for c in db.collection("redeemCodes").where("forUid", "==", doc.id).stream()
+            )
+            if not has_open:
+                issue_code(db, doc.id, doc.to_dict().get("email", ""), period_days)
+                issued += 1
+    for req in db.collection("codeRequests").where("status", "==", "pending").stream():
+        try:
+            user = auth.get_user(req.id)
+        except auth.UserNotFoundError:
+            print(f"request skipped (no account): {req.id}")
+            continue
+        issue_code(db, req.id, user.email, period_days)
+        req.reference.set({"status": "done", "doneAt": firestore.SERVER_TIMESTAMP}, merge=True)
+        issued += 1
+    print(f"codes issued: {issued}")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Seed Bookmate demo data")
-    parser.add_argument("--only", choices=["plan", "accounts", "books", "fulltext"], help="run one part only")
+    parser.add_argument("--only", choices=["plan", "accounts", "books", "fulltext", "codes"], help="run one part only")
+    parser.add_argument("--email", action="append", default=[], help="with --only codes: issue a code for this account (can be repeated)")
+    parser.add_argument("--all-members", action="store_true", help="with --only codes: issue a code to every Member without an open code")
     args = parser.parse_args()
+    if (args.email or args.all_members) and args.only != "codes":
+        parser.error("--email and --all-members work only with --only codes")
     db = init_db()
     if args.only in (None, "plan"):
         seed_plan(db)
@@ -233,6 +301,8 @@ def main():
         seed_fulltext_books(db)
     if args.only in (None, "accounts"):
         seed_accounts(db)
+    if args.only == "codes":
+        seed_codes(db, args.email, args.all_members)
     print("Done.")
 
 
