@@ -89,7 +89,7 @@
     <string name="detail_premium_title">Premium book</string>
     <string name="detail_premium_subtitle">Subscribe to read it and use AI on its text</string>
     <string name="detail_free_title">Free to read</string>
-    <string name="detail_free_subtitle">Read it and use AI on its text</string>
+    <string name="detail_free_subtitle">Free to read</string>
     <string name="detail_included_title">Included in your subscription</string>
     <string name="detail_about">About this book</string>
     <string name="detail_source">Source: Project Gutenberg</string>
@@ -106,6 +106,9 @@
     <string name="sub_period">%1$d days</string>
     <string name="sub_benefit_read">Read all Premium books</string>
     <string name="sub_benefit_ai">AI help in the Reader</string>
+    <string name="ai_locked_title">AI help is a Premium feature</string>
+    <string name="ai_locked_text">Subscribe with a redeem code to get summaries, recaps, explanations and answers. If you are already subscribed, check your connection and try again.</string>
+    <string name="ai_locked_subscribe">Subscribe</string>
     <string name="sub_status_label">Your status</string>
     <string name="sub_status_none">You are not subscribed</string>
     <string name="sub_status_active">Premium active until %1$s</string>
@@ -122,6 +125,17 @@
     <string name="checkout_confirm">Confirm</string>
     <string name="checkout_cancel">Cancel</string>
     <string name="checkout_failed">Could not complete the subscription. Try again.</string>
+    <string name="checkout_code_label">Redeem code</string>
+    <string name="checkout_code_help">Enter the code the Bookmate team sent to your email.</string>
+    <string name="checkout_code_hint">XXXX-XXXX-XXXX</string>
+    <string name="checkout_code_required">Enter your redeem code.</string>
+    <string name="checkout_request_code">Request a code</string>
+    <string name="checkout_request_sent">Request sent. The Bookmate team will email you a code.</string>
+    <string name="checkout_request_exists">You already asked for a code. Please wait for the email.</string>
+    <string name="checkout_request_failed">Could not send the request. Try again.</string>
+    <string name="redeem_error_invalid">This code is not valid for your account.</string>
+    <string name="redeem_error_used">This code has already been used.</string>
+    <string name="redeem_error_expired">This code has expired.</string>
     <string name="reader_chapter">Chapter %1$d</string>
     <string name="reader_chapter_of">Chapter %1$d of %2$d</string>
     <string name="reader_previous">Previous</string>
@@ -286,7 +300,7 @@
     <string name="settings_ai_how">How Bookmate AI works</string>
     <string name="settings_ai_notice">AI answers may be inaccurate. Check important facts in the book.</string>
     <string name="settings_version">Bookmate %1$s</string>
-    <string name="ai_info_intro">Bookmate AI helps you with the books in this app.</string>
+    <string name="ai_info_intro">Bookmate AI helps you with the books in this app. It is a Premium feature: you need an active subscription.</string>
     <string name="ai_info_can_h">What it can do</string>
     <string name="ai_info_can">Summarize a book or a chapter, recap the story so far, explain a passage, answer your questions about a book, and recommend books.</string>
     <string name="ai_info_spoilers_h">No spoilers</string>

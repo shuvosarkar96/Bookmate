@@ -163,6 +163,7 @@ fun BookmateApp() {
             composable(Routes.AI) {
                 AiChatScreen(
                     onBookClick = { bookId -> navController.navigate(Routes.bookDetail(bookId)) },
+                    onSubscribe = { navController.navigate(Routes.SUBSCRIPTION) },
                     
                     onFindBook = {
                         navController.navigate(Routes.SEARCH) {

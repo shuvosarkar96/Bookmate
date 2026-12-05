@@ -20,6 +20,7 @@ import com.bookmate.app.domain.usecase.GetDescriptionSummary
 import com.bookmate.app.domain.usecase.GetMyBooks
 import com.bookmate.app.domain.usecase.GetRecap
 import com.bookmate.app.util.canReadBook
+import com.bookmate.app.util.canUseAi
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -60,6 +61,15 @@ class AiChatViewModel @Inject constructor(
     val messages: StateFlow<List<ChatMessage>> = session.messages
     val answer: StateFlow<AiAnswerState> = controller.state
 
+    private val _aiLocked = MutableStateFlow(false)
+
+    /** True after a request was refused because the Member has no active Premium subscription. */
+    val aiLocked: StateFlow<Boolean> = _aiLocked.asStateFlow()
+
+    fun dismissAiLocked() {
+        _aiLocked.value = false
+    }
+
     init {
         // A finished answer becomes a message in the chat.
         viewModelScope.launch {
@@ -78,7 +88,23 @@ class AiChatViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Every AI request passes here. Premium is checked first, with a fresh read of the subscription.
+     * If the read fails the request is refused too (fail closed).
+     */
     fun send(action: ChatAction) {
+        viewModelScope.launch {
+            val hasActive = subscriptionRepository.getMySubscription().getOrNull()?.isActive() == true
+            if (canUseAi(hasActive)) {
+                _aiLocked.value = false
+                doSend(action)
+            } else {
+                _aiLocked.value = true
+            }
+        }
+    }
+
+    private fun doSend(action: ChatAction) {
         val chat = session.context.value ?: return
         if (controller.state.value.isBusy) return
         if (action is ChatAction.Question && action.text.isBlank()) return

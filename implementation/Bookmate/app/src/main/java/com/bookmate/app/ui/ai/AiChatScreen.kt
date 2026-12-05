@@ -23,8 +23,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -68,6 +70,7 @@ private val Cream = Color(0xFFFAF2DE)
 fun AiChatScreen(
     onFindBook: () -> Unit,
     onBookClick: (String) -> Unit = {},
+    onSubscribe: () -> Unit = {},
     viewModel: AiChatViewModel = hiltViewModel()
 ) {
     val chat by viewModel.context.collectAsStateWithLifecycle()
@@ -76,6 +79,24 @@ fun AiChatScreen(
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val picker by viewModel.picker.collectAsStateWithLifecycle()
     LaunchedEffect(chat == null) { if (chat == null) viewModel.loadPicker() }
+    val aiLocked by viewModel.aiLocked.collectAsStateWithLifecycle()
+    if (aiLocked) {
+        AlertDialog(
+            onDismissRequest = viewModel::dismissAiLocked,
+            title = { Text(stringResource(R.string.ai_locked_title)) },
+            text = { Text(stringResource(R.string.ai_locked_text)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.dismissAiLocked()
+                        onSubscribe()
+                    }
+                ) {
+                    Text(stringResource(R.string.ai_locked_subscribe), color = Green)
+                }
+            }
+        )
+    }
 
     Column(
         modifier = Modifier

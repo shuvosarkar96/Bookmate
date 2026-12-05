@@ -1,5 +1,6 @@
 package com.bookmate.app.domain.repository
 
+import com.bookmate.app.domain.model.CodeRequestResult
 import com.bookmate.app.domain.model.Plan
 import com.bookmate.app.domain.model.Subscription
 
@@ -10,6 +11,12 @@ interface SubscriptionRepository {
     /** The signed-in Member's subscription, or null if they never subscribed. */
     suspend fun getMySubscription(): Result<Subscription?>
 
-    /** Demo payment: creates or extends the signed-in Member's subscription. */
-    suspend fun subscribe(periodDays: Int): Result<Subscription>
+    /**
+     * Redeems a code for the signed-in Member: creates or extends their subscription.
+     * A code that cannot be used fails with a [com.bookmate.app.domain.model.RedeemException].
+     */
+    suspend fun redeemCode(code: String): Result<Subscription>
+
+    /** Asks the owners for a redeem code. There is one open request per account. */
+    suspend fun requestCode(): Result<CodeRequestResult>
 }

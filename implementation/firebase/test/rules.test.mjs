@@ -1,7 +1,7 @@
 import { describe, test, before, beforeEach, after } from "node:test";
 import { readFileSync } from "node:fs";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, Timestamp } from "firebase/firestore";
+import { doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, writeBatch, Timestamp } from "firebase/firestore";
 
 const days = (n) => Timestamp.fromMillis(Date.now() + n * 86400000);
 
@@ -10,6 +10,18 @@ describe("firestore.rules", () => {
   const as = (uid) => env.authenticatedContext(uid).firestore();
   const anon = () => env.unauthenticatedContext().firestore();
   const userDoc = (role, name) => ({ role, name, favoriteGenres: [], onboardingDone: true });
+
+  // Redeeming = one batched write: mark the code used and create or extend the subscription.
+  const redeem = (uid, code, endInDays, extra = {}) => {
+    const db = as(uid);
+    const batch = writeBatch(db);
+    batch.update(doc(db, "redeemCodes/" + code), { status: "used", usedBy: uid, usedAt: Timestamp.now() });
+    batch.set(doc(db, "subscriptions/" + uid), {
+      userId: uid, startedBy: "code", status: "active", codeId: code,
+      startDate: Timestamp.now(), endDate: days(endInDays), updatedAt: Timestamp.now(), ...extra,
+    });
+    return batch.commit();
+  };
 
   before(async () => {
     env = await initializeTestEnvironment({
@@ -41,6 +53,14 @@ describe("firestore.rules", () => {
       await setDoc(doc(db, "users/m1/readingProgress/free1"), { chapterIndex: 0 });
       await setDoc(doc(db, "users/m1/savedBooks/free1"), { bookId: "free1" });
       await setDoc(doc(db, "config/plan"), { name: "Bookmate Premium", price: 5000 });
+      const code = (forUid, extra = {}) => ({ forUid, status: "unused", periodDays: 30, expiresAt: days(30), ...extra });
+      await setDoc(doc(db, "redeemCodes/CODE_OK"), code("m1"));
+      await setDoc(doc(db, "redeemCodes/CODE_M2"), code("m2"));
+      await setDoc(doc(db, "redeemCodes/CODE_SUB1"), code("sub1"));
+      await setDoc(doc(db, "redeemCodes/CODE_USED"), code("m1", { status: "used", usedBy: "m1" }));
+      await setDoc(doc(db, "redeemCodes/CODE_OLD"), code("m1", { expiresAt: days(-1) }));
+      await setDoc(doc(db, "codeRequests/m2"), { userId: "m2", status: "done", createdAt: days(-2) });
+      await setDoc(doc(db, "codeRequests/exp1"), { userId: "exp1", status: "pending", createdAt: days(-1) });
     });
   });
 
@@ -101,33 +121,74 @@ describe("firestore.rules", () => {
     test("Member can read own subscription", async () => { await assertSucceeds(getDoc(doc(as("sub1"), "subscriptions/sub1"))); });
     test("Member cannot read another subscription", async () => { await assertFails(getDoc(doc(as("m1"), "subscriptions/sub1"))); });
     test("Admin can read any subscription", async () => { await assertSucceeds(getDoc(doc(as("admin1"), "subscriptions/sub1"))); });
-    test("Member can create own valid subscription", async () => {
-      await assertSucceeds(setDoc(doc(as("m1"), "subscriptions/m1"),
+    test("Member cannot create own subscription without a code (old demo write)", async () => {
+      await assertFails(setDoc(doc(as("m1"), "subscriptions/m1"),
         { userId: "m1", startedBy: "member", status: "active", endDate: days(30) }));
     });
-    test("Member can renew own expired subscription", async () => {
-      await assertSucceeds(setDoc(doc(as("exp1"), "subscriptions/exp1"),
-        { userId: "exp1", startedBy: "member", status: "active", endDate: days(30) }));
-    });
-    test("Member cannot create a subscription ending after 65 days", async () => {
+    test("Member can redeem own unused code", async () => { await assertSucceeds(redeem("m1", "CODE_OK", 30)); });
+    test("Member cannot redeem a code bound to another account", async () => { await assertFails(redeem("m1", "CODE_M2", 30)); });
+    test("Member cannot redeem a code that is already used", async () => { await assertFails(redeem("m1", "CODE_USED", 30)); });
+    test("Member cannot redeem an expired code", async () => { await assertFails(redeem("m1", "CODE_OLD", 30)); });
+    test("Member cannot write a subscription without marking the code used", async () => {
       await assertFails(setDoc(doc(as("m1"), "subscriptions/m1"),
-        { userId: "m1", startedBy: "member", status: "active", endDate: days(100) }));
+        { userId: "m1", startedBy: "code", status: "active", codeId: "CODE_OK", endDate: days(30) }));
     });
-    test("Member cannot create a subscription with another userId", async () => {
-      await assertFails(setDoc(doc(as("m1"), "subscriptions/m1"),
-        { userId: "m2", startedBy: "member", status: "active", endDate: days(30) }));
-    });
-    test("Member cannot create a subscription marked startedBy admin", async () => {
-      await assertFails(setDoc(doc(as("m1"), "subscriptions/m1"),
-        { userId: "m1", startedBy: "admin", status: "active", endDate: days(30) }));
-    });
+    test("Member cannot get longer than the code period", async () => { await assertFails(redeem("m1", "CODE_OK", 60)); });
+    test("Member with an active subscription can renew by code", async () => { await assertSucceeds(redeem("sub1", "CODE_SUB1", 40)); });
     test("Member cannot write another user's subscription", async () => {
       await assertFails(setDoc(doc(as("m1"), "subscriptions/m2"),
-        { userId: "m2", startedBy: "member", status: "active", endDate: days(30) }));
+        { userId: "m2", startedBy: "code", status: "active", codeId: "CODE_OK", endDate: days(30) }));
+    });
+    test("Member cannot mark a code redemption as startedBy admin", async () => {
+      await assertFails(redeem("m1", "CODE_OK", 30, { startedBy: "admin" }));
     });
     test("Admin can write any subscription", async () => {
       await assertSucceeds(setDoc(doc(as("admin1"), "subscriptions/m2"),
         { userId: "m2", startedBy: "admin", status: "active", endDate: days(90) }));
+    });
+  });
+
+  describe("redeem codes", () => {
+    test("Member can read a code bound to own account", async () => { await assertSucceeds(getDoc(doc(as("m1"), "redeemCodes/CODE_OK"))); });
+    test("Member cannot read a code bound to another account", async () => { await assertFails(getDoc(doc(as("m1"), "redeemCodes/CODE_M2"))); });
+    test("Member cannot read a code that does not exist", async () => { await assertFails(getDoc(doc(as("m1"), "redeemCodes/NOPE"))); });
+    test("Member cannot list codes", async () => { await assertFails(getDocs(collection(as("m1"), "redeemCodes"))); });
+    test("Admin can list codes", async () => { await assertSucceeds(getDocs(collection(as("admin1"), "redeemCodes"))); });
+    test("Admin can create a code", async () => {
+      await assertSucceeds(setDoc(doc(as("admin1"), "redeemCodes/NEW1"), { forUid: "m1", status: "unused", periodDays: 30, expiresAt: days(30) }));
+    });
+    test("Member cannot create a code", async () => {
+      await assertFails(setDoc(doc(as("m1"), "redeemCodes/NEW1"), { forUid: "m1", status: "unused", periodDays: 30, expiresAt: days(30) }));
+    });
+    test("Member cannot mark a code used without the subscription write", async () => {
+      await assertFails(updateDoc(doc(as("m1"), "redeemCodes/CODE_OK"), { status: "used", usedBy: "m1", usedAt: Timestamp.now() }));
+    });
+    test("Member cannot change other code fields while redeeming", async () => {
+      const db = as("m1");
+      const batch = writeBatch(db);
+      batch.update(doc(db, "redeemCodes/CODE_OK"), { status: "used", usedBy: "m1", usedAt: Timestamp.now(), periodDays: 365 });
+      batch.set(doc(db, "subscriptions/m1"), { userId: "m1", startedBy: "code", status: "active", codeId: "CODE_OK", startDate: Timestamp.now(), endDate: days(30) });
+      await assertFails(batch.commit());
+    });
+  });
+
+  describe("code requests", () => {
+    const pending = (uid) => ({ userId: uid, status: "pending", createdAt: Timestamp.now() });
+    test("Member can create own request", async () => { await assertSucceeds(setDoc(doc(as("m1"), "codeRequests/m1"), pending("m1"))); });
+    test("Member cannot create a request for another account", async () => { await assertFails(setDoc(doc(as("m1"), "codeRequests/sub1"), pending("sub1"))); });
+    test("Member cannot create a request that is already done", async () => {
+      await assertFails(setDoc(doc(as("m1"), "codeRequests/m1"), { ...pending("m1"), status: "done" }));
+    });
+    test("Member cannot read another request", async () => { await assertFails(getDoc(doc(as("m1"), "codeRequests/m2"))); });
+    test("Admin can read and finish a request", async () => {
+      await assertSucceeds(getDoc(doc(as("admin1"), "codeRequests/exp1")));
+      await assertSucceeds(updateDoc(doc(as("admin1"), "codeRequests/exp1"), { status: "done" }));
+    });
+    test("Member cannot change own pending request", async () => {
+      await assertFails(updateDoc(doc(as("exp1"), "codeRequests/exp1"), { status: "done" }));
+    });
+    test("Member can ask again after the request was done", async () => {
+      await assertSucceeds(updateDoc(doc(as("m2"), "codeRequests/m2"), { status: "pending", createdAt: Timestamp.now() }));
     });
   });
 

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +32,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -38,6 +41,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bookmate.app.R
 import com.bookmate.app.ui.components.BackChevronIcon
+import com.bookmate.app.ui.components.BookmateTextField
 import com.bookmate.app.ui.components.PrimaryButton
 import com.bookmate.app.ui.theme.CardSurface
 import com.bookmate.app.ui.theme.DarkGreen
@@ -170,6 +174,56 @@ fun CheckoutScreen(
                             stringResource(R.string.sub_period, plan.periodDays)
                         )
                         SummaryRow(stringResource(R.string.checkout_new_end), state.newEndText)
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(CardSurface)
+                            .padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.checkout_code_label),
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = DarkGreen
+                        )
+                        Text(
+                            text = stringResource(R.string.checkout_code_help),
+                            fontSize = 13.sp,
+                            color = TextSecondary
+                        )
+                        BookmateTextField(
+                            value = state.code,
+                            onValueChange = viewModel::onCodeChange,
+                            placeholder = stringResource(R.string.checkout_code_hint),
+                            keyboardOptions = KeyboardOptions(
+                                capitalization = KeyboardCapitalization.Characters,
+                                imeAction = ImeAction.Done
+                            )
+                        )
+                        state.infoRes?.let {
+                            Text(
+                                text = stringResource(it),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = DarkGreen
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.checkout_request_code),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = DarkGreen,
+                            modifier = Modifier
+                                .clickable(
+                                    enabled = !state.isRequesting && !state.isSubmitting,
+                                    onClick = viewModel::requestCode
+                                )
+                                .padding(vertical = 4.dp)
+                        )
                     }
                     Spacer(modifier = Modifier.height(16.dp))
                 }
