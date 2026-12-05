@@ -101,6 +101,49 @@ GUTENBERG_BOOKS = [
         "headingWords": "chapter",
         "expectedChapters": 27,
     },
+    {
+        "id": "alices-adventures-in-wonderland",
+        "gutenbergId": 11,
+        "title": "Alice's Adventures in Wonderland",
+        "author": "Lewis Carroll",
+        "genre": "Fantasy",
+        "accessType": "free",
+        "description": (
+            "A bored girl follows a white rabbit down a hole and meets "
+            "strange creatures in a world where nothing makes sense."
+        ),
+        "headingWords": "chapter",
+        "expectedChapters": 12,
+    },
+    {
+        "id": "the-wonderful-wizard-of-oz",
+        "gutenbergId": 55,
+        "title": "The Wonderful Wizard of Oz",
+        "author": "L. Frank Baum",
+        "genre": "Fantasy",
+        "accessType": "premium",
+        "description": (
+            "A cyclone carries Dorothy to the land of Oz, where she travels "
+            "with new friends to find the Wizard and a way home."
+        ),
+        "headingWords": "chapter",
+        "expectedChapters": 24,
+    },
+    {
+        "id": "on-the-origin-of-species",
+        "gutenbergId": 1228,
+        "title": "On the Origin of Species",
+        "author": "Charles Darwin",
+        "genre": "Science",
+        "accessType": "premium",
+        "description": (
+            "Darwin explains how species change over time through natural "
+            "selection, using evidence from nature and animal breeding."
+        ),
+        "headingWords": "chapter",
+        "expectedChapters": 14,
+        "endCutPattern": r"^(INDEX|THE END)\.?$",
+    },
 ]
 
 START_RE = re.compile(r"\*\*\*\s*START OF (?:THE|THIS) PROJECT GUTENBERG EBOOK.*?\*\*\*", re.I | re.S)
