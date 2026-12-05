@@ -5,135 +5,235 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bookmate - smart library app with AI</title>
 <meta name="description" content="Bookmate is an Android library app: read free and Premium books, and get AI help that only uses the part of the book you have read.">
+<meta name="theme-color" content="#FAF2DE">
 <style>
-:root{--cream:#FAF2DE;--sand:#EADCBB;--sage:#C0C0A7;--moss:#9CA793;--olive:#78866E;--green:#576B48;--dark:#324B21;--card:#FBF9F4;--tp:#0F1909;--ts:#615E64;--sec:#E3E3D9}
+:root{
+  --cream:#FAF2DE;--sand:#EADCBB;--sage:#C0C0A7;--moss:#9CA793;--olive:#78866E;--green:#576B48;--dark:#324B21;
+  --card:#FBF9F4;--tp:#0F1909;--ts:#615E64;--sec:#E3E3D9;
+  --surface:#FBF7EA;--surface-hi:#F3ECD6;--outline:#d9d2b8;
+  --r-xl:28px;--r-lg:20px;--r-md:14px;
+  --e1:0 1px 2px rgba(50,75,33,.10),0 1px 3px 1px rgba(50,75,33,.08);
+  --e2:0 1px 2px rgba(50,75,33,.12),0 2px 6px 2px rgba(50,75,33,.10);
+  --e3:0 4px 8px 3px rgba(50,75,33,.10),0 1px 3px rgba(50,75,33,.14);
+  --ease:cubic-bezier(.2,0,0,1);
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--tp);background:var(--cream);line-height:1.55}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{font-family:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--tp);background:var(--surface);line-height:1.55;overflow-x:hidden}
 a{color:var(--green)}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-header.top{padding:18px 0}
-header.top .wrap{display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:22px;font-weight:700;color:var(--green)}
-nav a{margin-left:20px;text-decoration:none;font-size:15px;color:var(--dark)}
-.hero{background:linear-gradient(180deg,#FAF2DE 0%,#EADCBB 55%,#C0C0A7 100%);padding:36px 0 64px}
-.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
-.hero h1{font-size:44px;line-height:1.1;color:var(--dark);margin-bottom:16px}
-.hero p.lead{font-size:18px;color:#3b4a31;margin-bottom:24px;max-width:520px}
-.btns{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-block;padding:14px 26px;border-radius:28px;text-decoration:none;font-size:16px;font-weight:700}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+code{background:var(--surface-hi);padding:1px 6px;border-radius:6px;font-size:.92em}
+
+/* top app bar */
+.bar{position:fixed;inset:0 0 auto 0;z-index:50;height:68px;display:flex;align-items:center;transition:background .3s var(--ease),box-shadow .3s var(--ease),height .3s var(--ease)}
+.bar.scrolled{background:rgba(250,242,222,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--e1);height:60px}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;width:100%}
+.logo{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;color:var(--dark);text-decoration:none}
+.logo i{width:32px;height:32px;border-radius:10px;background:var(--green);display:grid;place-items:center;color:var(--cream);font-style:normal;font-size:17px}
+nav{display:flex;gap:4px}
+nav a{position:relative;padding:9px 16px;border-radius:20px;text-decoration:none;font-size:14.5px;font-weight:500;color:var(--dark);transition:background .2s}
+nav a:hover{background:rgba(87,107,72,.12)}
+nav a.on{background:var(--sage);color:var(--dark)}
+
+/* buttons with state layer */
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:8px;padding:0 26px;height:48px;border-radius:24px;text-decoration:none;font-size:15px;font-weight:600;transition:box-shadow .2s var(--ease),transform .2s var(--ease)}
+.btn:before{content:"";position:absolute;inset:0;background:currentColor;opacity:0;transition:opacity .2s}
+.btn:hover:before{opacity:.08}.btn:active:before{opacity:.14}
+.btn:hover{box-shadow:var(--e2)}
+.btn:active{transform:scale(.97)}
 .btn.p{background:var(--green);color:var(--cream)}
-.btn.s{background:var(--sec);color:var(--tp);font-weight:400}
-.badges{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
-.badge{background:rgba(251,249,244,.8);border-radius:16px;padding:5px 12px;font-size:13px;color:var(--dark)}
-.phonebox{display:flex;justify-content:center}
-.phonebox iframe{width:400px;height:800px;border:0;border-radius:40px;background:transparent}
-section{padding:56px 0}
-section.alt{background:var(--card)}
-h2{font-size:30px;color:var(--dark);margin-bottom:8px}
-.sub{color:var(--ts);margin-bottom:28px;max-width:640px}
+.btn.t{background:var(--sage);color:var(--dark)}
+.btn.o{border:1px solid var(--olive);color:var(--dark)}
+
+/* hero */
+.hero{position:relative;padding:128px 0 88px;background:linear-gradient(180deg,#FAF2DE 0%,#F1E5C8 60%,var(--surface) 100%);overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:drift 18s ease-in-out infinite alternate}
+.blob.a{width:420px;height:420px;background:var(--sage);top:-120px;right:-80px}
+.blob.b{width:340px;height:340px;background:var(--sand);bottom:-120px;left:-100px;animation-duration:23s;animation-delay:-6s}
+@keyframes drift{to{transform:translate(-40px,36px) scale(1.12)}}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:10px;background:var(--sec);color:var(--dark);font-size:13.5px;font-weight:500}
+.chip.dot:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.7)}}
+.hero h1{font-size:clamp(36px,5.2vw,58px);line-height:1.06;letter-spacing:-.02em;color:var(--dark);margin:18px 0}
+.hero h1 em{font-style:normal;color:var(--green);background:linear-gradient(transparent 62%,rgba(156,167,147,.55) 62%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 4px;margin:0 -4px}
+.lead{font-size:18px;color:#3b4a31;max-width:520px;margin-bottom:28px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.chips{margin-top:26px;display:flex;gap:8px;flex-wrap:wrap}
+.chips .chip{background:rgba(251,249,244,.85);box-shadow:var(--e1)}
+.phonebox{display:flex;justify-content:center;perspective:1200px}
+.phonewrap{position:relative;animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px)}}
+.shot{display:block;border-radius:48px;filter:drop-shadow(0 24px 40px rgba(50,75,33,.28));transition:transform .35s var(--ease)}
+.shot:hover{transform:scale(1.02)}
+.shot img{display:block;width:380px;max-width:100%;height:auto;border-radius:48px}
+
+/* sections */
+section{padding:84px 0}
+section.tone{background:var(--surface-hi)}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--olive);margin-bottom:8px}
+h2{font-size:clamp(28px,3.4vw,38px);letter-spacing:-.01em;color:var(--dark);margin-bottom:10px}
+.sub{color:var(--ts);margin-bottom:36px;max-width:640px;font-size:17px}
+
+/* cards */
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.card{background:var(--card);border-radius:20px;padding:22px}
-section.alt .card{background:var(--cream)}
-.card h3{font-size:17px;color:var(--dark);margin-bottom:6px}
-.card p{font-size:15px;color:#3f3f45}
-.steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.step{background:var(--cream);border-radius:20px;padding:22px;position:relative}
-.step:before{counter-increment:s;content:counter(s);display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--green);color:var(--cream);font-weight:700;margin-bottom:10px}
-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden;font-size:15px}
-th,td{text-align:left;padding:11px 16px;border-bottom:1px solid #e6e2d6;vertical-align:top}
-th{background:var(--sec);color:var(--dark);width:26%}
-td.n{font-weight:700;font-size:26px;color:var(--green)}
+.card{position:relative;background:var(--card);border-radius:var(--r-lg);padding:26px;box-shadow:var(--e1);transition:box-shadow .25s var(--ease),transform .25s var(--ease)}
+.card:hover{box-shadow:var(--e3);transform:translateY(-4px)}
+section.tone .card{background:var(--card)}
+.ic{width:46px;height:46px;border-radius:14px;background:var(--sage);color:var(--dark);display:grid;place-items:center;font-size:22px;margin-bottom:14px;transition:transform .3s var(--ease),background .3s}
+.card:hover .ic{transform:rotate(-6deg) scale(1.08);background:var(--moss)}
+.card h3{font-size:18px;color:var(--dark);margin-bottom:6px}
+.card p{font-size:15px;color:#46464c}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;position:relative}
+.step{background:var(--card);border-radius:var(--r-lg);padding:26px;box-shadow:var(--e1)}
+.num{width:40px;height:40px;border-radius:50%;background:var(--green);color:var(--cream);display:grid;place-items:center;font-weight:700;font-size:18px;margin-bottom:14px}
+.step h3{font-size:18px;color:var(--dark);margin-bottom:6px}
+.step p{font-size:15px;color:#46464c}
+
+/* AI table */
+.tbl{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--e1);overflow:hidden}
+.row{display:grid;grid-template-columns:200px 1fr;gap:16px;padding:16px 24px;border-bottom:1px solid var(--outline);transition:background .2s}
+.row:last-child{border-bottom:0}
+.row:hover{background:rgba(192,192,167,.18)}
+.row b{color:var(--dark)}
+
+/* stats */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.stat{background:var(--card);border-radius:20px;padding:20px;text-align:center}
-.stat b{display:block;font-size:34px;color:var(--green)}
+.stat{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--e1);padding:28px 16px;text-align:center}
+.stat b{display:block;font-size:clamp(34px,4vw,48px);line-height:1.1;color:var(--green);letter-spacing:-.02em}
 .stat span{font-size:14px;color:var(--ts)}
+
+/* docs */
 .docs{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
-.docs h3{font-size:16px;color:var(--dark);margin-bottom:8px}
+.docs h3{font-size:18px;color:var(--dark);margin-bottom:10px}
 .docs ul{list-style:none}
-.docs li{padding:5px 0;border-bottom:1px solid #eee9db;font-size:15px}
-.docs li span{color:var(--ts);font-size:13px}
+.docs li a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;margin:0 -12px;border-radius:12px;text-decoration:none;font-size:15px;color:var(--tp);transition:background .2s,padding .2s var(--ease)}
+.docs li a:after{content:"\2192";color:var(--olive);opacity:0;transform:translateX(-6px);transition:all .25s var(--ease)}
+.docs li a:hover{background:rgba(192,192,167,.35);padding-left:18px}
+.docs li a:hover:after{opacity:1;transform:none}
+.docs li small{color:var(--ts);margin-left:8px;margin-right:auto}
+.docs ul.plain li{padding:8px 0;font-size:15px;color:#46464c;list-style:disc;margin-left:18px}
+
+/* team */
 .team{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.team .card h3{font-size:18px}
-.limits li{margin:0 0 6px 20px;font-size:15px}
-footer{background:var(--olive);color:var(--cream);padding:28px 0;font-size:14px}
+.av{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:700;color:var(--cream);margin-bottom:14px}
+.team .card:nth-child(1) .av{background:var(--green)}
+.team .card:nth-child(2) .av{background:var(--olive)}
+.team .card:nth-child(3) .av{background:var(--dark)}
+
+footer{background:var(--dark);color:var(--sand);padding:36px 0;font-size:14px}
 footer a{color:var(--cream)}
-@media(max-width:900px){.hero .wrap,.grid,.steps,.docs,.team,.stats{grid-template-columns:1fr}.hero h1{font-size:34px}.phonebox iframe{width:100%;max-width:400px}nav{display:none}}
+
+/* scroll reveal (only when JS is on) */
+.js .rv{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
+.js .rv.in{opacity:1;transform:none}
+
+@media(max-width:920px){
+  .hero{padding-top:104px}
+  .hero .wrap,.grid,.steps,.docs,.team,.stats{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  nav{display:none}
+  .shot img{width:100%;max-width:340px}
+  .row{grid-template-columns:1fr;gap:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important}
+  .js .rv{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><div class="logo">Bookmate</div>
-<nav><a href="#features">Features</a><a href="#premium">Premium</a><a href="#ai">AI</a><a href="#docs">Documents</a><a href="#team">Team</a></nav></div></header>
+<header class="bar" id="bar"><div class="wrap">
+  <a class="logo" href="#top"><i>B</i>Bookmate</a>
+  <nav id="nav"><a href="#features">Features</a><a href="#premium">Premium</a><a href="#ai">AI</a><a href="#docs">Documents</a><a href="#team">Team</a></nav>
+</div></header>
 
-<div class="hero"><div class="wrap">
-  <div>
-    <h1>A smart library in your pocket</h1>
-    <p class="lead">Bookmate is an Android app for reading public-domain books. Read free books at once, unlock Premium books with a subscription, and get AI help that only uses the part of the book you have already read, so it never spoils the story.</p>
-    <div class="btns"><a class="btn p" href="prototype/index.html">Try the prototype</a><a class="btn s" href="https://github.com/shuvosarkar96/Bookmate">Source code</a><a class="btn s" href="#docs">Project documents</a></div>
-    <div class="badges"><span class="badge">Kotlin and Jetpack Compose</span><span class="badge">Firebase (free Spark plan)</span><span class="badge">Gemini AI</span><span class="badge">Release v1.1</span></div>
+<div class="hero" id="top">
+  <div class="blob a"></div><div class="blob b"></div>
+  <div class="wrap">
+    <div>
+      <span class="chip dot">Release v1.1 &middot; Android</span>
+      <h1>A smart library <em>in your pocket</em></h1>
+      <p class="lead">Read public-domain books, unlock Premium with a code, and ask an AI that only uses the part of the book you have already read. No spoilers.</p>
+      <div class="btns">
+        <a class="btn p" href="prototype/index.html">&#9654;&nbsp; Try the prototype</a>
+        <a class="btn t" href="#docs">Project documents</a>
+        <a class="btn o" href="https://github.com/shuvosarkar96/Bookmate">Source code</a>
+      </div>
+      <div class="chips"><span class="chip">Kotlin + Jetpack Compose</span><span class="chip">Firebase (free Spark plan)</span><span class="chip">Gemini AI</span></div>
+    </div>
+    <div class="phonebox"><div class="phonewrap"><a href="prototype/index.html" class="shot" aria-label="Open the clickable prototype"><img src="assets/bookmate-home.png" alt="Bookmate home screen: continue reading, free books and Premium books" width="380" height="780"></a></div></div>
   </div>
-  <div class="phonebox"><iframe src="prototype/index.html" title="Bookmate clickable prototype" loading="lazy"></iframe></div>
-</div></div>
+</div>
 
 <section id="features"><div class="wrap">
-  <h2>What Bookmate does</h2>
-  <p class="sub">A university team project built with the full software development process: planning, requirements, design, implementation and testing.</p>
+  <div class="eyebrow rv">Features</div>
+  <h2 class="rv">What Bookmate does</h2>
+  <p class="sub rv">A university team project built with the full development process: planning, requirements, design, implementation and testing.</p>
   <div class="grid">
-    <div class="card"><h3>Free and Premium books</h3><p>Search by title, author or genre. Free books open at once. Premium books are locked until the Member has an active subscription. The lock is also enforced by the database rules, not only by the screen.</p></div>
-    <div class="card"><h3>AI help while reading</h3><p>Summarize a chapter, recap the story so far, explain a passage, or ask a question. The AI sees only the text up to your reading position, and every answer is marked as AI-generated.</p></div>
-    <div class="card"><h3>AI book recommendations</h3><p>The Recommend tab suggests books from the catalog. It is not limited to Premium Members.</p></div>
-    <div class="card"><h3>ISBN scan</h3><p>Scan a book's ISBN barcode with the camera to look it up.</p></div>
-    <div class="card"><h3>Public-domain books</h3><p>The book texts are public domain (Project Gutenberg), split into chapters for reading and for AI help.</p></div>
-    <div class="card"><h3>Roles</h3><p>Members read books and use AI help. Admins manage the catalog and subscriptions. See the SRS for the full list.</p></div>
+    <div class="card rv" style="--d:.0s"><div class="ic">&#128218;</div><h3>Free and Premium books</h3><p>Search by title, author or genre. Free books open at once. Premium books stay locked until the Member has an active subscription. The database rules enforce the lock, not only the screen.</p></div>
+    <div class="card rv" style="--d:.08s"><div class="ic">&#10024;</div><h3>AI help while reading</h3><p>Summarize a chapter, recap the story so far, explain a passage, or ask a question. The AI sees only the text up to your reading position, and every answer is marked as AI-generated.</p></div>
+    <div class="card rv" style="--d:.16s"><div class="ic">&#127775;</div><h3>AI book recommendations</h3><p>The Recommend tab suggests books from the catalog. It is not limited to Premium Members.</p></div>
+    <div class="card rv" style="--d:.0s"><div class="ic">&#128247;</div><h3>ISBN scan</h3><p>Scan a book's ISBN barcode with the camera to look it up.</p></div>
+    <div class="card rv" style="--d:.08s"><div class="ic">&#128214;</div><h3>Public-domain books</h3><p>The book texts are public domain (Project Gutenberg), split into chapters for reading and for AI help.</p></div>
+    <div class="card rv" style="--d:.16s"><div class="ic">&#128100;</div><h3>Roles</h3><p>Members read books and use AI help. Admins manage the catalog and subscriptions. See the SRS for the full list.</p></div>
   </div>
 </div></section>
 
-<section id="premium" class="alt"><div class="wrap">
-  <h2>How Premium works</h2>
-  <p class="sub">Payment is simulated (a "Demo payment" screen, no real money). To make sure Premium is not just one tap away, a subscription starts only with a redeem code.</p>
+<section id="premium" class="tone"><div class="wrap">
+  <div class="eyebrow rv">Premium</div>
+  <h2 class="rv">How Premium works</h2>
+  <p class="sub rv">Payment is simulated (a "Demo payment" screen, no real money). So that Premium is not one tap away, a subscription starts only with a redeem code.</p>
   <div class="steps">
-    <div class="step"><h3>Get a code</h3><p>The owners issue a unique code for your account. On the Checkout screen you can tap "Request a code" to ask for one.</p></div>
-    <div class="step"><h3>Enter it at Checkout</h3><p>Type the code and confirm. A code works once, only for your account, and only until it expires.</p></div>
-    <div class="step"><h3>Read and use AI</h3><p>Premium books open for 30 days and the AI help is unlocked. The database rules refuse any subscription that has no valid code.</p></div>
+    <div class="step rv" style="--d:0s"><div class="num">1</div><h3>Get a code</h3><p>The owners issue a unique code for your account. On the Checkout screen, tap "Request a code" to ask for one.</p></div>
+    <div class="step rv" style="--d:.1s"><div class="num">2</div><h3>Enter it at Checkout</h3><p>Type the code and confirm. A code works once, only for your account, and only until it expires.</p></div>
+    <div class="step rv" style="--d:.2s"><div class="num">3</div><h3>Read and use AI</h3><p>Premium books open for 30 days and AI help is unlocked. The database rules refuse any subscription that has no valid code.</p></div>
   </div>
 </div></section>
 
 <section id="ai"><div class="wrap">
-  <h2>AI at a glance</h2>
-  <p class="sub">Facts for reviewers, taken from the code and the AI Integration Design.</p>
-  <table>
-    <tr><th>Model</th><td>Gemini <code>gemini-3.5-flash-lite</code> through Firebase AI Logic. No API key is stored in the app or the repository.</td></tr>
-    <tr><th>Who can use it</th><td>Members with an active subscription. Every AI request is checked in one place before it is sent.</td></tr>
-    <tr><th>What it sees</th><td>Only book text between tags: the summaries of earlier chapters plus the current chapter up to your position. The model is told to answer from that text only, in simple English, and to say "I cannot find this in the part you have read." if the answer is not there.</td></tr>
-    <tr><th>Chat</th><td>Answers stream in as they are written. Each question is independent, and no chat is stored.</td></tr>
-    <tr><th>Cost</th><td>Free tier. The app also limits each device to 30 AI requests a day.</td></tr>
-  </table>
+  <div class="eyebrow rv">Artificial intelligence</div>
+  <h2 class="rv">AI at a glance</h2>
+  <p class="sub rv">Facts for reviewers, taken from the code and the AI Integration Design.</p>
+  <div class="tbl rv">
+    <div class="row"><b>Model</b><div>Gemini <code>gemini-3.5-flash-lite</code> through Firebase AI Logic. No API key is stored in the app or the repository.</div></div>
+    <div class="row"><b>Who can use it</b><div>Members with an active subscription. Every AI request is checked in one place before it is sent.</div></div>
+    <div class="row"><b>What it sees</b><div>Only book text between tags: the summaries of earlier chapters plus the current chapter up to your position. The model must answer from that text only, in simple English, and say "I cannot find this in the part you have read." if the answer is not there.</div></div>
+    <div class="row"><b>Chat</b><div>Answers stream in as they are written. Each question is independent, and no chat is stored.</div></div>
+    <div class="row"><b>Cost</b><div>Free tier. The app also limits each device to 30 AI requests a day.</div></div>
+  </div>
 </div></section>
 
-<section class="alt"><div class="wrap">
-  <h2>Quality</h2>
-  <p class="sub">Automated checks run on a clean clone of the release tag.</p>
+<section class="tone"><div class="wrap">
+  <div class="eyebrow rv">Quality</div>
+  <h2 class="rv">Tested on a clean clone</h2>
+  <p class="sub rv">Automated checks run on the release tag.</p>
   <div class="stats">
-    <div class="stat"><b>224</b><span>unit tests passing</span></div>
-    <div class="stat"><b>75</b><span>security rules tests passing</span></div>
-    <div class="stat"><b>54</b><span>functional requirements traced</span></div>
-    <div class="stat"><b>v1.1</b><span>release tag</span></div>
+    <div class="stat rv" style="--d:0s"><b data-n="224">224</b><span>unit tests passing</span></div>
+    <div class="stat rv" style="--d:.08s"><b data-n="75">75</b><span>security rules tests passing</span></div>
+    <div class="stat rv" style="--d:.16s"><b data-n="54">54</b><span>functional requirements traced</span></div>
+    <div class="stat rv" style="--d:.24s"><b>v1.1</b><span>release tag</span></div>
   </div>
 </div></section>
 
 <section id="docs"><div class="wrap">
-  <h2>Project documents</h2>
-  <p class="sub">All documents are in the repository and open on GitHub.</p>
+  <div class="eyebrow rv">Documents</div>
+  <h2 class="rv">Project documents</h2>
+  <p class="sub rv">All documents are in the repository and open on GitHub.</p>
   <div class="docs">
-    <div class="card"><h3>Planning</h3><ul>
+    <div class="card rv"><h3>Planning</h3><ul>
       <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/planning/1_System_Request.md">System Request</a></li>
       <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/planning/2_Feasibility_Analysis.md">Feasibility Analysis</a></li>
       <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/planning/3_Staffing_Plan.md">Staffing Plan</a></li>
       <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/planning/4_Project_Standards.md">Project Standards</a></li>
       <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/planning/5_Risk_Assessment.md">Risk Assessment</a></li>
-      <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/planning/Team_RACI.md">Team RACI</a> <span>who is responsible for what</span></li>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/planning/Team_RACI.md">Team RACI <small>who is responsible for what</small></a></li>
       <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/planning/Project_Schedule_Gantt.md">Project schedule (Gantt chart)</a></li>
     </ul></div>
-    <div class="card"><h3>Analysis and design</h3><ul>
+    <div class="card rv" style="--d:.08s"><h3>Analysis and design</h3><ul>
       <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/analysis/SRS.md">Software Requirements Specification (SRS)</a></li>
       <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/analysis/RTM.md">Requirements Traceability Matrix (RTM)</a></li>
       <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/design/System_Architecture.md">System Architecture</a></li>
@@ -144,13 +244,13 @@ footer a{color:var(--cream)}
       <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/design/Test_Plan.md">Test Plan</a></li>
     </ul></div>
     <!-- Add new document links here (for example the Test Report and the User Guide), in the same list format. -->
-    <div class="card"><h3>Code</h3><ul>
+    <div class="card rv"><h3>Code</h3><ul>
       <li><a href="https://github.com/shuvosarkar96/Bookmate/tree/main/implementation/Bookmate">Android app (Kotlin, Jetpack Compose)</a></li>
       <li><a href="https://github.com/shuvosarkar96/Bookmate/tree/main/implementation/firebase">Firestore rules and rules tests</a></li>
       <li><a href="https://github.com/shuvosarkar96/Bookmate/tree/main/implementation/tools/seed">Seed tool for books and redeem codes</a></li>
       <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/README.md">README (how to run and test)</a></li>
     </ul></div>
-    <div class="card"><h3>Known limits</h3><ul class="limits">
+    <div class="card rv" style="--d:.08s"><h3>Known limits</h3><ul class="plain">
       <li>Payment is simulated; Premium needs a code from the owners.</li>
       <li>The AI answers only from the text you have read, in simple English.</li>
       <li>The AI check for a subscription runs in the app. The free AI quota is shared by all users.</li>
@@ -158,16 +258,56 @@ footer a{color:var(--cream)}
   </div>
 </div></section>
 
-<section id="team" class="alt"><div class="wrap">
-  <h2>Team</h2>
-  <p class="sub">Three members, one repository, every change reviewed by another member.</p>
+<section id="team" class="tone"><div class="wrap">
+  <div class="eyebrow rv">Team</div>
+  <h2 class="rv">Three members, one repository</h2>
+  <p class="sub rv">Every change goes through a pull request and is reviewed by another member.</p>
   <div class="team">
-    <div class="card"><h3>Sarkar Shuvo</h3><p>Project lead, Android app, AI integration, repository owner.</p></div>
-    <div class="card"><h3>Karmaker Sudipta</h3><p>Backend and data: Firestore data model, security rules, seed tool, test data.</p></div>
-    <div class="card"><h3>Sadik Md Nafis</h3><p>Quality assurance and documentation: Test Plan, manual tests, RTM, document quality.</p></div>
+    <div class="card rv" style="--d:0s"><div class="av">S</div><h3>Sarkar Shuvo</h3><p>Project lead, Android app, AI integration, repository owner.</p></div>
+    <div class="card rv" style="--d:.08s"><div class="av">K</div><h3>Karmaker Sudipta</h3><p>Backend and data: Firestore data model, security rules, seed tool, test data.</p></div>
+    <div class="card rv" style="--d:.16s"><div class="av">N</div><h3>Sadik Md Nafis</h3><p>Quality assurance and documentation: Test Plan, manual tests, RTM, document quality.</p></div>
   </div>
 </div></section>
 
-<footer><div class="wrap">Bookmate is a university semester project. Book texts are public domain (Project Gutenberg). The prototype uses sample data and no real accounts. <a href="https://github.com/shuvosarkar96/Bookmate">github.com/shuvosarkar96/Bookmate</a></div></footer>
+<footer><div class="wrap">Bookmate is a university semester project. Book texts are public domain (Project Gutenberg). The prototype uses sample data and no real accounts. &nbsp;<a href="https://github.com/shuvosarkar96/Bookmate">github.com/shuvosarkar96/Bookmate</a></div></footer>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var bar=document.getElementById('bar');
+  function onScroll(){bar.classList.toggle('scrolled',window.scrollY>12)}
+  onScroll();window.addEventListener('scroll',onScroll,{passive:true});
+
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function count(el){
+    var n=+el.dataset.n;if(reduce||!n){el.textContent=n||el.textContent;return}
+    var t0=null,dur=1100;
+    function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,3);el.textContent=Math.round(n*e);if(p<1)requestAnimationFrame(step)}
+    requestAnimationFrame(step);
+  }
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(!e.isIntersecting)return;
+        e.target.classList.add('in');
+        var b=e.target.querySelector('b[data-n]');if(b)count(b);
+        io.unobserve(e.target);
+      });
+    },{threshold:.15,rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+
+    var links=[].slice.call(document.querySelectorAll('#nav a'));
+    var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+    var so=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){links.forEach(function(a){a.classList.remove('on')});var a=map[e.target.id];if(a)a.classList.add('on')}
+      });
+    },{rootMargin:'-45% 0px -50% 0px'});
+    Object.keys(map).forEach(function(id){var s=document.getElementById(id);if(s)so.observe(s)});
+  }else{
+    document.querySelectorAll('.rv').forEach(function(el){el.classList.add('in')});
+  }
+})();
+</script>
 </body>
 </html>
