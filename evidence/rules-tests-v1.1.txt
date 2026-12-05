@@ -1,0 +1,29 @@
+Bookmate Firestore rules tests, release v1.1
+Date: 2026-12-05   Commit: de76c38
+Command: npm test (in implementation/firebase)
+----
+     owner can read own saved books (38.6678ms)
+   reading progress and saved books (177.5785ms)
+   config
+     Member can read config (45.8834ms)
+[2026-12-05T14:55:29.730Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4f2993b7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L99:70 for 'update' @ L99, false for 'update' @ L99
+     Member cannot write config (36.5147ms)
+     Admin can write config (35.5554ms)
+   config (118.2159ms)
+ firestore.rules (5565.2905ms)
+ tests 75
+ suites 11
+ pass 75
+ fail 0
+ cancelled 0
+ skipped 0
+ todo 0
+ duration_ms 5888.3523
+[32m[1m+ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[33m[1m! [22m[39m Firestore Emulator has exited upon receiving signal: SIGINT
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
