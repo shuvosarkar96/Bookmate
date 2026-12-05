@@ -46,9 +46,9 @@ Each developer also tests their own work before opening a pull request (Project 
 |---|---|
 | 2 or more public-domain books with full text and checked stored summaries | Reader, summaries, recap |
 | 1 book with full text and no stored summary | Live summary path |
-| 2 or more books with description only | Description-based summary (FR-29) |
+| 2 books added by an Admin in the app (no full text; the seed has none) | Description-based summary (FR-29) |
 | 1 Free book and 1 Premium book with full text | Free access and Premium lock (FR-48 to FR-51) |
-| 1 Premium book with description only | Locked book shows the description-based summary (FR-51) |
+| 1 Premium book added by an Admin in the app (no full text) | Locked book shows the description-based summary (FR-51) |
 
 ## 5. Roles
 
@@ -133,7 +133,7 @@ Type: **U** unit, **E** emulator, **UI** UI test, **M** manual, **R** review. Pr
 | TC-26 | FR-26 | Could | Choose a page range. | The summary matches only that range. | M, U |
 | TC-27 | FR-27 | Should | Ask a follow-up question; ask one whose answer is only in a later chapter. | The first is answered from the text; the second gets "I cannot find this in the part you have read." | M |
 | TC-28 | FR-28 | Must | Use summary, recap, explain, question, and recommendation. | Every AI answer shows "AI-generated, may be inaccurate". | M |
-| TC-29 | FR-29 | Must | Ask for a summary of a book without full text. | The summary starts with the description-only notice; chapter and page options are hidden. | M |
+| TC-29 | FR-29 | Must | Ask for a summary of a book without full text (a book added by an Admin; the seed has none). | The summary starts with the description-only notice; chapter and page options are hidden. | M |
 | TC-30 | FR-30 | Must | Watch an AI request; then turn the internet off and ask again. | A loading state shows; then a clear error message; the app stays usable. | M, U |
 | TC-31 | FR-31 | Must | As Admin add a complete book; add one without a title; add a duplicate ISBN. | The first is added; the others show an error and are not saved. | M, E |
 | TC-32 | FR-32 | Must | Edit a book, then remove another. | Members see the change. | M, E |

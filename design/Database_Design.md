@@ -213,7 +213,7 @@ The repository has no `firestore.indexes.json`, so no composite indexes are defi
 ## 8. Loading Book Data (seed plan)
 - The team prepares the data once with a small script kept in the repository (`Implementation/tools/seed/`). It reads the prepared files and writes them to Firestore.
 - **Books with full text:** 5 to 10 public-domain books (SRS A-03). The text is split into chapters and paragraphs (see AI Integration Design). Stored summaries are added after a team member checks them.
-- **Catalog-only books:** a few more books with title, author, genre, and description only (`hasFullText` false), so the library looks realistic and FR-29 can be tested.
+- **Catalog-only books:** none are seeded. Every seeded book has full text (9 public-domain books). Books without full text are added by an Admin in the app (they always have `hasFullText` false), which is how FR-29 is tested.
 - **Accounts:** one Admin account and two or three Member accounts with sample data for testing.
 - No personal data of real people is loaded.
 
