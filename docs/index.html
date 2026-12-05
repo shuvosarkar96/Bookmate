@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookmate - smart library app with AI</title>
+<meta name="description" content="Bookmate is an Android library app: read free and Premium books, and get AI help that only uses the part of the book you have read.">
+<style>
+:root{--cream:#FAF2DE;--sand:#EADCBB;--sage:#C0C0A7;--moss:#9CA793;--olive:#78866E;--green:#576B48;--dark:#324B21;--card:#FBF9F4;--tp:#0F1909;--ts:#615E64;--sec:#E3E3D9}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--tp);background:var(--cream);line-height:1.55}
+a{color:var(--green)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header.top{padding:18px 0}
+header.top .wrap{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:700;color:var(--green)}
+nav a{margin-left:20px;text-decoration:none;font-size:15px;color:var(--dark)}
+.hero{background:linear-gradient(180deg,#FAF2DE 0%,#EADCBB 55%,#C0C0A7 100%);padding:36px 0 64px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero h1{font-size:44px;line-height:1.1;color:var(--dark);margin-bottom:16px}
+.hero p.lead{font-size:18px;color:#3b4a31;margin-bottom:24px;max-width:520px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:14px 26px;border-radius:28px;text-decoration:none;font-size:16px;font-weight:700}
+.btn.p{background:var(--green);color:var(--cream)}
+.btn.s{background:var(--sec);color:var(--tp);font-weight:400}
+.badges{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
+.badge{background:rgba(251,249,244,.8);border-radius:16px;padding:5px 12px;font-size:13px;color:var(--dark)}
+.phonebox{display:flex;justify-content:center}
+.phonebox iframe{width:400px;height:800px;border:0;border-radius:40px;background:transparent}
+section{padding:56px 0}
+section.alt{background:var(--card)}
+h2{font-size:30px;color:var(--dark);margin-bottom:8px}
+.sub{color:var(--ts);margin-bottom:28px;max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--card);border-radius:20px;padding:22px}
+section.alt .card{background:var(--cream)}
+.card h3{font-size:17px;color:var(--dark);margin-bottom:6px}
+.card p{font-size:15px;color:#3f3f45}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.step{background:var(--cream);border-radius:20px;padding:22px;position:relative}
+.step:before{counter-increment:s;content:counter(s);display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--green);color:var(--cream);font-weight:700;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:11px 16px;border-bottom:1px solid #e6e2d6;vertical-align:top}
+th{background:var(--sec);color:var(--dark);width:26%}
+td.n{font-weight:700;font-size:26px;color:var(--green)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.stat{background:var(--card);border-radius:20px;padding:20px;text-align:center}
+.stat b{display:block;font-size:34px;color:var(--green)}
+.stat span{font-size:14px;color:var(--ts)}
+.docs{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.docs h3{font-size:16px;color:var(--dark);margin-bottom:8px}
+.docs ul{list-style:none}
+.docs li{padding:5px 0;border-bottom:1px solid #eee9db;font-size:15px}
+.docs li span{color:var(--ts);font-size:13px}
+.team{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.team .card h3{font-size:18px}
+.limits li{margin:0 0 6px 20px;font-size:15px}
+footer{background:var(--olive);color:var(--cream);padding:28px 0;font-size:14px}
+footer a{color:var(--cream)}
+@media(max-width:900px){.hero .wrap,.grid,.steps,.docs,.team,.stats{grid-template-columns:1fr}.hero h1{font-size:34px}.phonebox iframe{width:100%;max-width:400px}nav{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div class="logo">Bookmate</div>
+<nav><a href="#features">Features</a><a href="#premium">Premium</a><a href="#ai">AI</a><a href="#docs">Documents</a><a href="#team">Team</a></nav></div></header>
+
+<div class="hero"><div class="wrap">
+  <div>
+    <h1>A smart library in your pocket</h1>
+    <p class="lead">Bookmate is an Android app for reading public-domain books. Read free books at once, unlock Premium books with a subscription, and get AI help that only uses the part of the book you have already read, so it never spoils the story.</p>
+    <div class="btns"><a class="btn p" href="prototype/index.html">Try the prototype</a><a class="btn s" href="https://github.com/shuvosarkar96/Bookmate">Source code</a><a class="btn s" href="#docs">Project documents</a></div>
+    <div class="badges"><span class="badge">Kotlin and Jetpack Compose</span><span class="badge">Firebase (free Spark plan)</span><span class="badge">Gemini AI</span><span class="badge">Release v1.1</span></div>
+  </div>
+  <div class="phonebox"><iframe src="prototype/index.html" title="Bookmate clickable prototype" loading="lazy"></iframe></div>
+</div></div>
+
+<section id="features"><div class="wrap">
+  <h2>What Bookmate does</h2>
+  <p class="sub">A university team project built with the full software development process: planning, requirements, design, implementation and testing.</p>
+  <div class="grid">
+    <div class="card"><h3>Free and Premium books</h3><p>Search by title, author or genre. Free books open at once. Premium books are locked until the Member has an active subscription. The lock is also enforced by the database rules, not only by the screen.</p></div>
+    <div class="card"><h3>AI help while reading</h3><p>Summarize a chapter, recap the story so far, explain a passage, or ask a question. The AI sees only the text up to your reading position, and every answer is marked as AI-generated.</p></div>
+    <div class="card"><h3>AI book recommendations</h3><p>The Recommend tab suggests books from the catalog. It is not limited to Premium Members.</p></div>
+    <div class="card"><h3>ISBN scan</h3><p>Scan a book's ISBN barcode with the camera to look it up.</p></div>
+    <div class="card"><h3>Public-domain books</h3><p>The book texts are public domain (Project Gutenberg), split into chapters for reading and for AI help.</p></div>
+    <div class="card"><h3>Roles</h3><p>Members read books and use AI help. Admins manage the catalog and subscriptions. See the SRS for the full list.</p></div>
+  </div>
+</div></section>
+
+<section id="premium" class="alt"><div class="wrap">
+  <h2>How Premium works</h2>
+  <p class="sub">Payment is simulated (a "Demo payment" screen, no real money). To make sure Premium is not just one tap away, a subscription starts only with a redeem code.</p>
+  <div class="steps">
+    <div class="step"><h3>Get a code</h3><p>The owners issue a unique code for your account. On the Checkout screen you can tap "Request a code" to ask for one.</p></div>
+    <div class="step"><h3>Enter it at Checkout</h3><p>Type the code and confirm. A code works once, only for your account, and only until it expires.</p></div>
+    <div class="step"><h3>Read and use AI</h3><p>Premium books open for 30 days and the AI help is unlocked. The database rules refuse any subscription that has no valid code.</p></div>
+  </div>
+</div></section>
+
+<section id="ai"><div class="wrap">
+  <h2>AI at a glance</h2>
+  <p class="sub">Facts for reviewers, taken from the code and the AI Integration Design.</p>
+  <table>
+    <tr><th>Model</th><td>Gemini <code>gemini-3.5-flash-lite</code> through Firebase AI Logic. No API key is stored in the app or the repository.</td></tr>
+    <tr><th>Who can use it</th><td>Members with an active subscription. Every AI request is checked in one place before it is sent.</td></tr>
+    <tr><th>What it sees</th><td>Only book text between tags: the summaries of earlier chapters plus the current chapter up to your position. The model is told to answer from that text only, in simple English, and to say "I cannot find this in the part you have read." if the answer is not there.</td></tr>
+    <tr><th>Chat</th><td>Answers stream in as they are written. Each question is independent, and no chat is stored.</td></tr>
+    <tr><th>Cost</th><td>Free tier. The app also limits each device to 30 AI requests a day.</td></tr>
+  </table>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>Quality</h2>
+  <p class="sub">Automated checks run on a clean clone of the release tag.</p>
+  <div class="stats">
+    <div class="stat"><b>224</b><span>unit tests passing</span></div>
+    <div class="stat"><b>75</b><span>security rules tests passing</span></div>
+    <div class="stat"><b>54</b><span>functional requirements traced</span></div>
+    <div class="stat"><b>v1.1</b><span>release tag</span></div>
+  </div>
+</div></section>
+
+<section id="docs"><div class="wrap">
+  <h2>Project documents</h2>
+  <p class="sub">All documents are in the repository and open on GitHub.</p>
+  <div class="docs">
+    <div class="card"><h3>Planning</h3><ul>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/planning/1_System_Request.md">System Request</a></li>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/planning/2_Feasibility_Analysis.md">Feasibility Analysis</a></li>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/planning/3_Staffing_Plan.md">Staffing Plan</a></li>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/planning/4_Project_Standards.md">Project Standards</a></li>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/planning/5_Risk_Assessment.md">Risk Assessment</a></li>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/planning/Team_RACI.md">Team RACI</a> <span>who is responsible for what</span></li>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/planning/Project_Schedule_Gantt.md">Project schedule (Gantt chart)</a></li>
+    </ul></div>
+    <div class="card"><h3>Analysis and design</h3><ul>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/analysis/SRS.md">Software Requirements Specification (SRS)</a></li>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/analysis/RTM.md">Requirements Traceability Matrix (RTM)</a></li>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/design/System_Architecture.md">System Architecture</a></li>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/design/Database_Design.md">Database Design and security rules</a></li>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/design/Sequence_Diagrams.md">Sequence Diagrams</a></li>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/design/AI_Integration_Design.md">AI Integration Design</a></li>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/design/UI_Design.md">UI Design</a></li>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/design/Test_Plan.md">Test Plan</a></li>
+    </ul></div>
+    <!-- Add new document links here (for example the Test Report and the User Guide), in the same list format. -->
+    <div class="card"><h3>Code</h3><ul>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/tree/main/implementation/Bookmate">Android app (Kotlin, Jetpack Compose)</a></li>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/tree/main/implementation/firebase">Firestore rules and rules tests</a></li>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/tree/main/implementation/tools/seed">Seed tool for books and redeem codes</a></li>
+      <li><a href="https://github.com/shuvosarkar96/Bookmate/blob/main/README.md">README (how to run and test)</a></li>
+    </ul></div>
+    <div class="card"><h3>Known limits</h3><ul class="limits">
+      <li>Payment is simulated; Premium needs a code from the owners.</li>
+      <li>The AI answers only from the text you have read, in simple English.</li>
+      <li>The AI check for a subscription runs in the app. The free AI quota is shared by all users.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section id="team" class="alt"><div class="wrap">
+  <h2>Team</h2>
+  <p class="sub">Three members, one repository, every change reviewed by another member.</p>
+  <div class="team">
+    <div class="card"><h3>Sarkar Shuvo</h3><p>Project lead, Android app, AI integration, repository owner.</p></div>
+    <div class="card"><h3>Karmaker Sudipta</h3><p>Backend and data: Firestore data model, security rules, seed tool, test data.</p></div>
+    <div class="card"><h3>Sadik Md Nafis</h3><p>Quality assurance and documentation: Test Plan, manual tests, RTM, document quality.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">Bookmate is a university semester project. Book texts are public domain (Project Gutenberg). The prototype uses sample data and no real accounts. <a href="https://github.com/shuvosarkar96/Bookmate">github.com/shuvosarkar96/Bookmate</a></div></footer>
+</body>
+</html>

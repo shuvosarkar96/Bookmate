@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookmate - clickable prototype</title>
+<style>
+:root{
+  --cream:#FAF2DE;--sand:#EADCBB;--sage:#C0C0A7;--moss:#9CA793;--olive:#78866E;
+  --green:#576B48;--dark:#324B21;--card:#FBF9F4;--tp:#0F1909;--ts:#615E64;--sec:#E3E3D9;--cover:#D8CFB4;--err:#B3261E;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;background:#F4F1EA;color:var(--tp);display:flex;gap:40px;justify-content:center;align-items:center;padding:16px}
+.side{max-width:340px;font-size:14px;line-height:1.5;color:var(--ts)}
+.side h1{font-size:22px;color:var(--tp);margin-bottom:6px}
+.side h2{font-size:14px;color:var(--dark);margin:16px 0 6px}
+.side ol{padding-left:18px}.side li{margin-bottom:4px}
+.side code{background:var(--sec);padding:1px 6px;border-radius:6px;color:var(--tp)}
+.side button{margin-top:14px;border:0;background:var(--green);color:var(--cream);padding:10px 18px;border-radius:20px;font-size:14px;cursor:pointer}
+.side .note{font-size:12px;margin-top:14px}
+#wrap{width:380px;height:780px;transform-origin:top center;flex:none}
+.phone{width:380px;height:780px;background:#20221E;border-radius:40px;padding:10px}
+.screen{position:relative;width:360px;height:760px;border-radius:32px;overflow:hidden;background:linear-gradient(180deg,#FAF2DE 0%,#EADCBB 30%,#C0C0A7 58%,#9CA793 80%,#78866E 100%)}
+.status{position:absolute;top:0;left:0;right:0;padding:14px 24px 14px;font-size:12px;font-weight:700;display:flex;justify-content:space-between;z-index:5;pointer-events:none;background:linear-gradient(180deg,rgba(250,242,222,.96) 60%,rgba(250,242,222,0))}
+.body{position:absolute;inset:0;overflow-y:auto;padding:44px 24px 120px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.body.nonav{padding-bottom:110px}
+.top{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+.circ{width:44px;height:44px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;border:0;color:var(--tp);flex:none}
+h2.t{font-size:22px;font-weight:700}
+.title34{font-size:34px;font-weight:700;color:var(--green);text-align:center;margin:12px 0}
+.card{background:var(--card);border-radius:20px;padding:16px 18px;margin-bottom:12px}
+.card h3{font-size:15px;color:var(--dark);margin-bottom:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:12px;background:var(--sec);color:var(--tp)}
+.chip.prem{background:var(--green);color:var(--cream)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border-radius:26px;font-size:16px;border:0;cursor:pointer;margin-top:10px}
+.btn.p{background:var(--green);color:var(--cream);font-weight:700}
+.btn.s{background:var(--sec);color:var(--tp)}
+.fixed{position:absolute;left:0;right:0;bottom:0;padding:0 24px 24px;background:linear-gradient(180deg,rgba(156,167,147,0),#9CA793 30%)}
+.row{display:flex;gap:12px;align-items:center}
+.cover{width:56px;height:80px;border-radius:8px;background:var(--cover);flex:none;display:flex;align-items:center;justify-content:center;text-align:center;font-size:9px;font-weight:700;color:var(--dark);padding:4px}
+.bigcover{width:170px;height:250px;border-radius:14px;background:var(--cover);margin:6px auto 14px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;font-weight:700;color:var(--dark);padding:12px}
+.grow{flex:1;min-width:0}
+.bt{font-size:15px;font-weight:700}.ba{font-size:13px;color:var(--ts)}
+.list .card{cursor:pointer}
+input.txt{width:100%;height:48px;border-radius:24px;border:1.5px solid #bdbdb0;background:rgba(255,255,255,.55);padding:0 18px;font-size:15px;color:var(--tp);outline:0}
+input.txt:focus{border-color:var(--green)}
+.nav{position:absolute;left:16px;right:16px;bottom:16px;height:72px;border-radius:36px;background:rgba(194,209,186,.97);display:flex;justify-content:space-around;align-items:center;z-index:4}
+.nav div{display:flex;flex-direction:column;align-items:center;font-size:11px;padding:8px 10px;border-radius:24px;cursor:pointer;min-width:56px}
+.nav div .ic{font-size:20px;line-height:22px}
+.nav div.on{background:rgba(120,134,110,.45);font-weight:700}
+.seg{display:flex;background:var(--sec);border-radius:26px;padding:4px;margin-bottom:12px}
+.seg div{flex:1;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer}
+.seg div.on{background:var(--green);color:var(--cream);font-weight:700}
+.pill{display:inline-block;background:var(--card);border-radius:20px;padding:8px 14px;font-size:13px;margin-bottom:10px}
+.bub{max-width:300px;border-radius:20px;padding:12px 16px;margin-bottom:10px;font-size:15px;line-height:1.35}
+.bub.u{background:var(--green);color:var(--cream);margin-left:auto}
+.bub.a{background:var(--card)}
+.bub small{display:block;font-size:11px;color:var(--ts);margin-top:6px}
+.bub.err{color:var(--err);background:var(--sec)}
+.chipsrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}
+.qc{flex:none;background:var(--sec);border-radius:22px;padding:9px 14px;font-size:13px;cursor:pointer}
+.send{width:48px;height:48px;border-radius:50%;background:var(--green);color:var(--cream);border:0;font-size:22px;font-weight:700;cursor:pointer;flex:none}
+.aiin{position:absolute;left:0;right:0;bottom:96px;padding:22px 24px 8px;background:linear-gradient(180deg,rgba(158,168,148,0),#9EA894 26px)}
+.chatarea{padding-bottom:170px}
+.overlay{position:absolute;inset:0;background:rgba(15,25,9,.45);z-index:8;display:flex;align-items:center;justify-content:center;padding:28px}
+.dlg{background:var(--card);border-radius:28px;padding:24px;width:100%}
+.dlg h3{font-size:20px;margin-bottom:10px}.dlg p{font-size:14px;color:var(--ts);line-height:1.4}
+.dlg .b{margin-top:16px;text-align:right}
+.dlg .b span{color:var(--green);font-weight:700;font-size:15px;cursor:pointer;padding:8px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:28px 28px 0 0;padding:20px 24px 28px;z-index:8}
+.err{color:var(--err);font-size:13px;margin:6px 4px}
+.info{color:var(--dark);font-size:13px;margin:6px 4px}
+.link{color:var(--green);font-weight:700;font-size:14px;text-align:center;margin:12px 0;cursor:pointer;text-decoration:underline}
+.read{font-family:Georgia,serif;font-size:17px;line-height:1.55}
+.tick{color:var(--green);font-weight:700;margin-right:8px}
+.small{font-size:12px;color:var(--ts)}
+.ptag{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--ts);z-index:6;background:rgba(255,255,255,.5);border-radius:6px;padding:0 6px}
+@media(max-width:820px){.side{display:none}body{padding:0}}
+</style>
+</head>
+<body>
+<div class="side">
+  <h1>Bookmate prototype</h1>
+  <p>A clickable model of the Bookmate Android app. It uses the app's colours, screens and wording, but it is not the app: no server is called and no AI runs. All answers are samples.</p>
+  <h2>Try this path</h2>
+  <ol>
+    <li>Tap <b>Log in</b>.</li>
+    <li>Open <b>Frankenstein</b> (Free) and tap <b>Read</b>. It opens.</li>
+    <li>Open <b>Emma</b> (Premium). It is locked. Tap <b>Subscribe to read</b>, then <b>Subscribe</b>.</li>
+    <li>In Checkout, type a wrong code and confirm: it is refused.</li>
+    <li>Type the sample code <code>DEMO-2345-ABCD</code> and confirm: Premium becomes active.</li>
+    <li>Read Emma, tap <b>AI help</b>, choose an action. Before step 5 the AI shows the Premium message.</li>
+    <li>In the AI tab ask "How many characters are in this book?" to see the safety answer.</li>
+  </ol>
+  <button onclick="resetDemo()">Reset demo</button>
+  <p class="note">Real app: codes are issued by the project owners (one per account, single use). The sample code only works in this prototype. Sample user "Alex Reader". Book texts are public domain (Project Gutenberg).</p>
+</div>
+<div id="wrap"><div class="phone"><div class="screen" id="screen"></div></div></div>
+
+<script>
+const BOOKS = [
+  {id:'northanger',t:'Northanger Abbey',a:'Jane Austen',g:'Fiction',free:true,ex:'No one who had ever seen Catherine Morland in her infancy, would have supposed her born to be an heroine.',d:'A young woman who loves gothic novels goes to Bath and learns the difference between stories and real life.'},
+  {id:'frankenstein',t:'Frankenstein',a:'Mary Shelley',g:'Fiction',free:true,ex:'You will rejoice to hear that no disaster has accompanied the commencement of an enterprise which you have regarded with such evil forebodings.',d:'A scientist creates a living being and cannot control what he has made.'},
+  {id:'dracula',t:'Dracula',a:'Bram Stoker',g:'Fiction',free:true,ex:'3 May. Bistritz.-Left Munich at 8:35 P.M., on 1st May, arriving at Vienna early next morning.',d:'A solicitor travels to Transylvania and meets a count with a dark secret.'},
+  {id:'alice',t:"Alice's Adventures in Wonderland",a:'Lewis Carroll',g:'Fantasy',free:true,ex:'Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do.',d:'A girl follows a white rabbit down a hole into a strange world.'},
+  {id:'pride',t:'Pride and Prejudice',a:'Jane Austen',g:'Fiction',free:false,ex:'It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.',d:'Elizabeth Bennet and Mr. Darcy must overcome first impressions.'},
+  {id:'sense',t:'Sense and Sensibility',a:'Jane Austen',g:'Fiction',free:false,ex:'The family of Dashwood had long been settled in Sussex.',d:'Two sisters, one sensible and one passionate, face love and money problems.'},
+  {id:'emma',t:'Emma',a:'Jane Austen',g:'Fiction',free:false,ex:'Emma Woodhouse, handsome, clever, and rich, with a comfortable home and happy disposition, seemed to unite some of the best blessings of existence.',d:'A confident young woman tries to arrange the love lives of her friends.'},
+  {id:'oz',t:'The Wonderful Wizard of Oz',a:'L. Frank Baum',g:'Fantasy',free:false,ex:'Dorothy lived in the midst of the great Kansas prairies, with Uncle Henry, who was a farmer.',d:'A cyclone carries Dorothy to a magical land.'},
+  {id:'origin',t:'On the Origin of Species',a:'Charles Darwin',g:'Science',free:false,ex:'When on board H.M.S. Beagle, as naturalist, I was much struck with certain facts in the distribution of the inhabitants of South America.',d:'The book that explains evolution by natural selection.'}
+];
+const byId = id => BOOKS.find(b => b.id === id);
+const ANS = {
+  Summary:'Emma Woodhouse is a clever, rich young woman who lives with her father. Her friend and governess, Miss Taylor, has just married Mr. Weston, so the house feels quiet. Emma tries to cheer up her father. An old family friend, Mr. Knightley, visits, and they talk about the marriage. Emma is proud that she helped to arrange it.',
+  Recap:'So far: Emma lives comfortably with her father. Miss Taylor, who was like a mother to her, has married. Emma feels a little lonely but is pleased with the match she made.',
+  Explain:'The writer is telling us that Emma has an easy, happy life with few worries. This shows she is comfortable, and a little spoiled, and it sets up what happens in the story.'
+};
+function answer(q){
+  const s = q.toLowerCase();
+  if (/woodhouse/.test(s)) return 'Mr. Woodhouse is Emma\'s father. He does not like change, and he is sad that Miss Taylor has married.';
+  if (/knightley/.test(s)) return 'Mr. Knightley is an old friend of the family. He tells Emma what he really thinks.';
+  if (/who is emma|about emma|emma woodhouse/.test(s)) return 'Emma Woodhouse is the main character: young, clever and rich.';
+  return 'I cannot find this in the part you have read.';
+}
+const SAMPLE_CODE = 'DEMO2345ABCD';
+let S;
+function fresh(){ return {screen:'login',stack:[],tab:'home',book:null,sub:false,end:null,code:'',msg:'',err:'',reqSent:false,filter:'All',q:'',chat:[],aiTab:'chat',ctx:null,sheet:false,lock:false,tsize:17}; }
+function resetDemo(){ S = fresh(); render(); }
+function fmt(d){ return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function go(screen, push=true){ if(push) S.stack.push(S.screen); S.screen = screen; S.err=''; S.msg=''; render(); }
+function back(){ S.screen = S.stack.pop() || 'home'; S.err=''; S.msg=''; render(); }
+function tab(t){ S.stack=[]; S.tab=t; S.screen=t; render(); }
+function bookRow(b){
+  return `<div class="card"><div class="row" data-act="open:${b.id}"><div class="cover">${esc(b.t)}</div><div class="grow"><div class="bt">${esc(b.t)}</div><div class="ba">${esc(b.a)}</div><div style="margin-top:6px"><span class="chip ${b.free?'':'prem'}">${b.free?'Free':'Premium'}</span></div></div></div></div>`;
+}
+function navBar(){
+  const items=[['home','⌂','Home'],['search','⌕','Search'],['ai','✦','AI'],['mybooks','▥','My Books'],['profile','☺','Profile']];
+  return `<div class="nav">${items.map(([k,i,l])=>`<div class="${S.tab===k?'on':''}" data-act="tab:${k}"><span class="ic">${i}</span>${l}</div>`).join('')}</div>`;
+}
+function head(title, extra=''){ return `<div class="top"><button class="circ" data-act="back">‹</button><h2 class="t">${esc(title)}</h2>${extra}</div>`; }
+const V = {};
+V.login = () => ({nav:false, html:`
+  <div style="height:60px"></div><div class="title34" style="font-size:40px">Bookmate</div>
+  <p style="text-align:center;color:var(--ts);margin-bottom:28px">Your smart library</p>
+  <input class="txt" value="alex@example.com" readonly style="margin-bottom:12px"><input class="txt" type="password" value="password" readonly>
+  <button class="btn p" data-act="login">Log in</button>
+  <p class="small" style="text-align:center;margin-top:16px">Prototype: no real login</p>`});
+V.home = () => {
+  const free = BOOKS.filter(b=>b.free).slice(0,3), prem = BOOKS.filter(b=>!b.free).slice(0,3);
+  return {nav:true, html:`<div class="title34" style="font-size:30px">Hello, Alex</div>
+   <div class="card"><h3>Continue reading</h3>${S.sub?'<div class="row" data-act="open:emma" style="cursor:pointer"><div class="cover">Emma</div><div class="grow"><div class="bt">Emma</div><div class="ba">Chapter 1</div></div></div>':'<div class="row" data-act="open:frankenstein" style="cursor:pointer"><div class="cover">Frankenstein</div><div class="grow"><div class="bt">Frankenstein</div><div class="ba">Letter 1</div></div></div>'}</div>
+   <h3 style="margin:14px 4px 8px;color:var(--dark)">Free to read</h3>${free.map(bookRow).join('')}
+   <h3 style="margin:14px 4px 8px;color:var(--dark)">Premium</h3>${prem.map(bookRow).join('')}`};
+};
+V.search = () => {
+  const q=S.q.toLowerCase();
+  const list=BOOKS.filter(b=>(S.filter==='All'||(S.filter==='Free')===b.free)&&(!q||(b.t+b.a+b.g).toLowerCase().includes(q)));
+  return {nav:true, html:`<div class="title34" style="font-size:30px">Search</div>
+   <input class="txt" id="q" placeholder="Title, author or genre" value="${esc(S.q)}">
+   <div class="chips" style="justify-content:flex-start">${['All','Free','Premium'].map(f=>`<span class="chip ${S.filter===f?'prem':''}" data-act="filter:${f}" style="cursor:pointer;padding:8px 14px">${f}</span>`).join('')}</div>
+   ${list.map(bookRow).join('')||'<p class="small">No books found.</p>'}`};
+};
+V.detail = () => {
+  const b=byId(S.book), locked=!b.free && !S.sub;
+  return {nav:false, fixed:`<button class="btn p" data-act="${locked?'subscribe':'read'}">${locked?'Subscribe to read':'Read'}</button>`, html:`
+   ${head('')}
+   <div class="bigcover">${esc(b.t)}</div>
+   <div style="text-align:center"><div style="font-size:24px;font-weight:700">${esc(b.t)}</div><div style="color:var(--ts);font-size:15px;margin-top:4px">${esc(b.a)}</div></div>
+   <div class="chips"><span class="chip">${esc(b.g)}</span><span class="chip ${b.free?'':'prem'}">${b.free?'Free':'Premium'}</span><span class="chip">Full text</span></div>
+   <div class="card"><div class="bt">${locked?'🔒 Premium book':'Free to read'}</div><div class="ba" style="margin-top:4px">${locked?'Subscribe to read it and use AI on its text':(b.free?'Read it for free':'Included in your subscription')}</div></div>
+   <div class="card"><h3>About this book</h3><div style="font-size:14px;line-height:1.4">${esc(b.d)}</div></div>
+   <div class="small" style="margin:0 4px 10px">Source: Project Gutenberg</div>
+   <button class="btn s" data-act="detailAi">✦ Summarize with AI</button>`};
+};
+V.reader = () => {
+  const b=byId(S.book);
+  return {nav:false, html:`
+   <div class="top"><button class="circ" data-act="back">‹</button><div class="grow"><div style="font-size:18px;font-weight:700">${esc(b.t)}</div><div class="small">Chapter 1</div></div><button class="circ" data-act="tsize" style="font-size:14px;font-weight:700">Aa</button></div>
+   <div class="read" style="font-size:${S.tsize}px">${esc(b.ex)}</div>
+   <p class="small" style="margin-top:18px">Prototype: only the opening line is shown. The app shows the full chapter text.</p>`,
+   fixed:`<button class="btn p" data-act="aiSheet">✦ AI help</button>`};
+};
+function aiBody(){
+  if (S.aiTab==='rec') {
+    const rec=[['frankenstein','Free to read, and you enjoy classic fiction.'],['alice','Free to read, a short fantasy story.'],['pride','Premium, same author as Emma.']];
+    return `<div class="card"><h3>Recommended for you</h3><div class="small">Sample result. The real app picks books from the catalog.</div></div>`+rec.map(([id,why])=>{const b=byId(id);return `<div class="card" data-act="open:${id}" style="cursor:pointer"><div class="bt">${esc(b.t)}</div><div class="ba">${esc(b.a)}</div><div style="margin-top:6px;font-size:14px">${esc(why)}</div></div>`}).join('');
+  }
+  if (!S.ctx) {
+    return `<div class="card"><h3>Pick a book to chat about</h3><div class="small">Choose from the books you are reading or saved.</div></div>`+['frankenstein','emma'].map(id=>bookRow(byId(id)).replace('data-act="open:'+id+'"','data-act="pick:'+id+'"')).join('');
+  }
+  const b=byId(S.ctx);
+  const msgs=S.chat.map(m=>m.r==='u'?`<div class="bub u">${esc(m.x)}</div>`:`<div class="bub a ${m.err?'err':''}">${esc(m.x)}<small>AI-generated, may be inaccurate.</small></div>`).join('');
+  return `<div class="chatarea"><span class="pill">${esc(b.t)} · Chapter 1</span>${msgs}${S.busy?'<div class="bub a">…</div>':''}</div>`;
+}
+V.ai = () => {
+  const showIn = S.aiTab==='chat' && S.ctx;
+  return {nav:true, html:`<div class="title34">Ask Bookmate</div>
+   <div class="seg"><div class="${S.aiTab==='chat'?'on':''}" data-act="aitab:chat">Book Chat</div><div class="${S.aiTab==='rec'?'on':''}" data-act="aitab:rec">Recommend</div></div>${aiBody()}`,
+   above: showIn?`<div class="aiin"><div class="chipsrow"><span class="qc" data-act="ask:Summary">Summarize this chapter</span><span class="qc" data-act="ask:Recap">Recap so far</span><span class="qc" data-act="ask:Explain">Explain this part</span></div>
+   <div class="row"><input class="txt" id="qin" placeholder="Ask about this chapter" maxlength="300"><button class="send" data-act="askq">↑</button></div></div>`:''};
+};
+V.mybooks = () => ({nav:true, html:`<div class="title34" style="font-size:30px">My Books</div>
+  <h3 style="margin:4px 4px 8px;color:var(--dark)">Reading</h3>${bookRow(byId('frankenstein'))}${S.sub?bookRow(byId('emma')):''}
+  <h3 style="margin:14px 4px 8px;color:var(--dark)">Saved</h3>${bookRow(byId('alice'))}`});
+V.profile = () => ({nav:true, html:`<div class="title34" style="font-size:30px">Profile</div>
+  <div class="card"><div class="bt">Alex Reader</div><div class="ba">alex@example.com</div></div>
+  <div class="card" data-act="go:subscription" style="cursor:pointer"><div class="small">Your status</div><div class="bt" style="margin-top:4px">${S.sub?'Premium active until '+fmt(S.end):'You are not subscribed'}</div></div>
+  <button class="btn s" data-act="logout">Log out</button>`});
+V.subscription = () => ({nav:false, fixed:`<button class="btn p" data-act="go:checkout">${S.sub?'Renew':'Subscribe'}</button>`, html:`${head('Subscription')}
+  <div class="card"><div style="font-size:20px;font-weight:700;color:var(--dark)">Bookmate Premium</div><div style="font-size:18px;font-weight:700;margin-top:10px">$4.99 / month (sample)</div><div class="small" style="margin-top:2px">30 days</div>
+   <div style="margin-top:14px"><div style="margin-bottom:8px"><span class="tick">✓</span>Read all Premium books</div><div><span class="tick">✓</span>AI help in the Reader</div></div></div>
+  <div class="card"><div class="small">Your status</div><div class="bt" style="margin-top:4px">${S.sub?'Premium active until '+fmt(S.end):'You are not subscribed'}</div></div>`});
+V.checkout = () => {
+  const end=new Date(Date.now()+30*864e5);
+  return {nav:false, fixed:`<button class="btn p" data-act="confirm">Confirm</button><button class="btn s" data-act="back">Cancel</button>`, html:`${head('Checkout')}
+  <div class="card" style="background:var(--sec);text-align:center;font-size:13px;font-weight:700;color:var(--dark);padding:14px">Demo payment. No real money is charged.</div>
+  <div class="card"><h3>Order summary</h3>
+   ${[['Plan','Bookmate Premium'],['Price','$4.99 (sample)'],['Period','30 days'],['New end date',fmt(end)]].map(([a,b])=>`<div class="row" style="justify-content:space-between;margin-top:8px;font-size:14px"><span style="color:var(--ts)">${a}</span><b>${b}</b></div>`).join('')}</div>
+  <div class="card"><h3>Redeem code</h3><div class="small" style="margin-bottom:10px">Enter the code you received from the Bookmate team. Premium starts only with a valid code.</div>
+   <input class="txt" id="code" placeholder="XXXX-XXXX-XXXX" maxlength="16" value="${esc(S.code)}" style="text-transform:uppercase">
+   ${S.err?`<div class="err">${esc(S.err)}</div>`:''}${S.msg?`<div class="info">${esc(S.msg)}</div>`:''}
+   <div class="link" data-act="request">Request a code</div></div>`};
+};
+function render(){
+  const v=V[S.screen](), el=document.getElementById('screen');
+  el.innerHTML=`<div class="ptag">PROTOTYPE</div><div class="status"><span>9:41</span><span>▮▮▮</span></div><div class="body ${v.nav?'':'nonav'}" id="body">${v.html}</div>${v.fixed?`<div class="fixed">${v.fixed}</div>`:''}${v.above||''}${v.nav?navBar():''}
+  ${S.sheet?`<div class="overlay" data-act="closeSheet" style="align-items:flex-end;padding:0"><div class="sheet"><div style="font-size:18px;font-weight:700;margin-bottom:12px">AI help</div>
+   <button class="btn s" data-act="sheet:Summary" style="margin-top:6px">Summarize this chapter</button><button class="btn s" data-act="sheet:Recap" style="margin-top:6px">Recap so far</button><button class="btn s" data-act="sheet:Explain" style="margin-top:6px">Explain this part</button></div></div>`:''}
+  ${S.lock?`<div class="overlay" data-act="closeLock"><div class="dlg"><h3>AI help is a Premium feature</h3><p>Subscribe with a redeem code to get summaries, recaps, explanations and answers. If you are already subscribed, check your connection and try again.</p><div class="b"><span data-act="lockSub">Subscribe</span></div></div></div>`:''}`;
+  const q=document.getElementById('q'); if(q){ q.oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(p,p);}; }
+  const c=document.getElementById('code'); if(c){ c.oninput=e=>{S.code=e.target.value.toUpperCase();}; }
+  const qi=document.getElementById('qin'); if(qi){ qi.onkeydown=e=>{ if(e.key==='Enter') act('askq'); }; }
+  const body=document.getElementById('body'); if(body && S.screen==='ai') body.scrollTop=body.scrollHeight;
+}
+function ask(action, text){
+  if(!S.sub){ S.lock=true; render(); return; }
+  S.chat.push({r:'u',x:text});
+  S.busy=true; render();
+  setTimeout(()=>{
+    const x = action==='Question' ? answer(text) : ANS[action];
+    S.chat.push({r:'a',x, err:x.startsWith('I cannot')});
+    S.busy=false; render();
+  },500);
+}
+const LABEL={Summary:'Summarize this chapter',Recap:'Recap so far',Explain:'Explain this part'};
+function act(a){
+  const [k,v]=[a.split(':')[0], a.split(':').slice(1).join(':')];
+  switch(k){
+    case 'login': S.screen='home'; S.tab='home'; render(); break;
+    case 'logout': S=fresh(); render(); break;
+    case 'tab': tab(v); break;
+    case 'back': back(); break;
+    case 'open': S.book=v; go('detail'); break;
+    case 'go': go(v); break;
+    case 'filter': S.filter=v; render(); break;
+    case 'read': go('reader'); break;
+    case 'subscribe': go('subscription'); break;
+    case 'detailAi': S.ctx=S.book; S.chat=[]; S.tab='ai'; S.stack=[]; S.screen='ai'; S.aiTab='chat'; render(); ask('Summary', LABEL.Summary); break;
+    case 'aiSheet': S.sheet=true; render(); break;
+    case 'closeSheet': S.sheet=false; render(); break;
+    case 'sheet': S.sheet=false; S.ctx=S.book; S.chat=[]; S.tab='ai'; S.stack=[]; S.screen='ai'; S.aiTab='chat'; render(); ask(v, LABEL[v]); break;
+    case 'tsize': S.tsize = S.tsize>=23?15:S.tsize+2; render(); break;
+    case 'aitab': S.aiTab=v; render(); break;
+    case 'pick': S.ctx=v; S.chat=[]; render(); break;
+    case 'ask': ask(v, LABEL[v]); break;
+    case 'askq': { const i=document.getElementById('qin'); const t=(i&&i.value||'').trim(); if(!t) return; ask('Question', t); break; }
+    case 'closeLock': S.lock=false; render(); break;
+    case 'lockSub': S.lock=false; S.stack=['ai']; S.screen='subscription'; render(); break;
+    case 'request': S.err=''; S.msg = S.reqSent ? 'A request is already waiting for the Bookmate team.' : 'Request sent. The Bookmate team will send you a code.'; S.reqSent=true; render(); break;
+    case 'confirm': {
+      const code=(S.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+      S.msg='';
+      if(!code){ S.err='Enter your redeem code.'; }
+      else if(code===SAMPLE_CODE){
+        const now=new Date(); const base=(S.sub&&S.end>now)?S.end:now;
+        S.end=new Date(base.getTime()+30*864e5); S.sub=true; S.code=''; S.err='';
+        S.screen='subscription'; S.stack=[S.tab==='ai'?'ai':'detail']; render(); return;
+      } else { S.err='This code is not valid for your account.'; }
+      render(); break;
+    }
+  }
+}
+document.addEventListener('click', e=>{ const t=e.target.closest('[data-act]'); if(!t) return; const a=t.dataset.act; if((a==='closeLock'||a==='closeSheet') && e.target!==t) return; act(a); });
+function fit(){ const z=Math.min(1,(window.innerHeight-24)/790,(window.innerWidth-8)/390); document.querySelector('.phone').style.zoom=z; const w=document.getElementById('wrap'); w.style.width=(380*z)+'px'; w.style.height=(780*z)+'px'; }
+window.addEventListener('resize',fit);
+resetDemo(); fit();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+Bookmate unit tests, release v1.1
+Date: 2026-12-05   Commit: d74895d
+Command: bash gradlew :app:testDebugUnitTest --rerun-tasks
+Tests run: 224
+Failures: 0
