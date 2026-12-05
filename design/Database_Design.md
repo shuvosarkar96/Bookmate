@@ -16,6 +16,9 @@ erDiagram
   USER ||--o{ READING_PROGRESS : has
   USER ||--o{ SAVED_BOOK : saves
   USER ||--o{ NOTIFICATION : receives
+  USER ||--o{ REDEEM_CODE : "is issued"
+  REDEEM_CODE ||--o| SUBSCRIPTION : "starts or extends"
+  USER ||--o| CODE_REQUEST : asks
   BOOK ||--o{ CHAPTER : contains
   BOOK ||--o{ READING_PROGRESS : "is read in"
   BOOK ||--o{ SAVED_BOOK : "is saved in"
