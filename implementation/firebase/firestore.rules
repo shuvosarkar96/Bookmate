@@ -18,6 +18,23 @@ service cloud.firestore {
         || get(/databases/$(database)/documents/books/$(bookId)).data.accessType == 'free'
         || hasActiveSub();
     }
+    function subPath(uid) { return /databases/$(database)/documents/subscriptions/$(uid); }
+    // A redemption is one batched write: the code is marked used and the subscription is written.
+    // The end date may pass the current end by the code period plus 1 day (clock difference).
+    function redeemOk(uid, data) {
+      let p = /databases/$(database)/documents/redeemCodes/$(data.codeId);
+      return exists(p)
+        && get(p).data.status == 'unused'
+        && get(p).data.forUid == uid
+        && get(p).data.expiresAt > request.time
+        && getAfter(p).data.status == 'used'
+        && getAfter(p).data.usedBy == uid
+        && data.endDate > request.time
+        && ((hasActiveSub()
+              && data.endDate <= get(subPath(uid)).data.endDate + duration.value(get(p).data.periodDays + 1, 'd'))
+            || (!hasActiveSub()
+              && data.endDate <= request.time + duration.value(get(p).data.periodDays + 1, 'd')));
+    }
 
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
@@ -43,12 +60,41 @@ service cloud.firestore {
     match /subscriptions/{uid} {
       allow read: if isOwner(uid) || isAdmin();
       allow write: if isAdmin();
-      // Payment is simulated, so a Member may write their OWN subscription (demo limitation):
+      // A Member gets Premium only by redeeming their own unused code (no demo write any more).
       allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['userId', 'startDate', 'endDate', 'status', 'startedBy', 'codeId', 'updatedAt'])
         && request.resource.data.userId == uid
-        && request.resource.data.startedBy == 'member'
+        && request.resource.data.startedBy == 'code'
         && request.resource.data.status == 'active'
-        && request.resource.data.endDate <= request.time + duration.value(65, 'd');
+        && redeemOk(uid, request.resource.data);
+    }
+    // The code is the document id. A Member can read only a code bound to their own account.
+    match /redeemCodes/{code} {
+      allow get: if isAdmin() || (signedIn() && resource.data.forUid == request.auth.uid);
+      allow list: if isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (signedIn()
+        && resource.data.forUid == request.auth.uid
+        && resource.data.status == 'unused'
+        && resource.data.expiresAt > request.time
+        && request.resource.data.status == 'used'
+        && request.resource.data.usedBy == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'usedBy', 'usedAt'])
+        && existsAfter(subPath(request.auth.uid))
+        && getAfter(subPath(request.auth.uid)).data.codeId == code);
+    }
+    // A Member asks the owners for a code. One document per account. The email is read from the account by the owner tool.
+    match /codeRequests/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isAdmin() || (isOwner(uid)
+        && request.resource.data.keys().hasOnly(['userId', 'status', 'createdAt'])
+        && request.resource.data.userId == uid
+        && request.resource.data.status == 'pending');
+      allow update: if isAdmin() || (isOwner(uid)
+        && resource.data.status == 'done'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'createdAt']));
+      allow delete: if isAdmin();
     }
     match /config/{doc} { allow read: if signedIn(); allow write: if isAdmin(); }
   }
