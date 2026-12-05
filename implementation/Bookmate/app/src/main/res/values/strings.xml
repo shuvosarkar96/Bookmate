@@ -122,6 +122,17 @@
     <string name="checkout_confirm">Confirm</string>
     <string name="checkout_cancel">Cancel</string>
     <string name="checkout_failed">Could not complete the subscription. Try again.</string>
+    <string name="checkout_code_label">Redeem code</string>
+    <string name="checkout_code_help">Enter the code the Bookmate team sent to your email.</string>
+    <string name="checkout_code_hint">XXXX-XXXX-XXXX</string>
+    <string name="checkout_code_required">Enter your redeem code.</string>
+    <string name="checkout_request_code">Request a code</string>
+    <string name="checkout_request_sent">Request sent. The Bookmate team will email you a code.</string>
+    <string name="checkout_request_exists">You already asked for a code. Please wait for the email.</string>
+    <string name="checkout_request_failed">Could not send the request. Try again.</string>
+    <string name="redeem_error_invalid">This code is not valid for your account.</string>
+    <string name="redeem_error_used">This code has already been used.</string>
+    <string name="redeem_error_expired">This code has expired.</string>
     <string name="reader_chapter">Chapter %1$d</string>
     <string name="reader_chapter_of">Chapter %1$d of %2$d</string>
     <string name="reader_previous">Previous</string>

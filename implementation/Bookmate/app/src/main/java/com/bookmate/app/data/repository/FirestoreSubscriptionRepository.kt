@@ -1,13 +1,19 @@
 package com.bookmate.app.data.repository
 
+import com.bookmate.app.domain.model.CodeRequestResult
 import com.bookmate.app.domain.model.Plan
+import com.bookmate.app.domain.model.RedeemError
+import com.bookmate.app.domain.model.RedeemException
 import com.bookmate.app.domain.model.Subscription
 import com.bookmate.app.domain.repository.SubscriptionRepository
+import com.bookmate.app.util.isValidRedeemCode
 import com.bookmate.app.util.nextEndDate
+import com.bookmate.app.util.normalizeRedeemCode
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -36,29 +42,96 @@ class FirestoreSubscriptionRepository @Inject constructor(
         readSubscription(uid)
     }
 
-    override suspend fun subscribe(periodDays: Int): Result<Subscription> = safeCall {
+    override suspend fun redeemCode(code: String): Result<Subscription> = safeCall {
         val uid = auth.currentUser?.uid ?: error("Not signed in")
-        val current = readSubscription(uid)
+        val id = normalizeRedeemCode(code)
+        if (!isValidRedeemCode(id)) throw RedeemException(RedeemError.INVALID)
+        val codeRef = firestore.collection("redeemCodes").document(id)
+        // The rules let a Member read only a code that belongs to their own account.
+        // A missing code and someone else's code are both "permission denied": invalid.
+        val codeDoc = try {
+            codeRef.get().await()
+        } catch (e: FirebaseFirestoreException) {
+            if (e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                throw RedeemException(RedeemError.INVALID)
+            }
+            throw e
+        }
+        if (!codeDoc.exists()) throw RedeemException(RedeemError.INVALID)
+        if (codeDoc.getString("status") != "unused") throw RedeemException(RedeemError.USED)
         val now = System.currentTimeMillis()
+        if (codeDoc.getTimestamp("expiresAt").toMillis() <= now) throw RedeemException(RedeemError.EXPIRED)
+        val periodDays = codeDoc.getLong("periodDays")?.toInt()
+            ?: throw RedeemException(RedeemError.INVALID)
+
+        val current = readSubscription(uid)
         val endMillis = nextEndDate(current, periodDays, now)
         val startMillis = if (current != null && current.isActive(now)) current.startDate else now
-        firestore.collection("subscriptions").document(uid).set(
+        // One batched write: the rules accept the subscription only together with the used code.
+        val batch = firestore.batch()
+        batch.update(
+            codeRef,
+            mapOf(
+                "status" to "used",
+                "usedBy" to uid,
+                "usedAt" to FieldValue.serverTimestamp()
+            )
+        )
+        batch.set(
+            firestore.collection("subscriptions").document(uid),
             mapOf(
                 "userId" to uid,
                 "startDate" to Timestamp(Date(startMillis)),
                 "endDate" to Timestamp(Date(endMillis)),
                 "status" to Subscription.STATUS_ACTIVE,
-                "startedBy" to "member",
+                "startedBy" to "code",
+                "codeId" to id,
                 "updatedAt" to FieldValue.serverTimestamp()
             )
-        ).await()
+        )
+        try {
+            batch.commit().await()
+        } catch (e: FirebaseFirestoreException) {
+            if (e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                throw RedeemException(RedeemError.INVALID)
+            }
+            throw e
+        }
         Subscription(
             userId = uid,
             startDate = startMillis,
             endDate = endMillis,
             status = Subscription.STATUS_ACTIVE,
-            startedBy = "member"
+            startedBy = "code"
         )
+    }
+
+    override suspend fun requestCode(): Result<CodeRequestResult> = safeCall {
+        val uid = auth.currentUser?.uid ?: error("Not signed in")
+        val ref = firestore.collection("codeRequests").document(uid)
+        val existing = ref.get().await()
+        when {
+            !existing.exists() -> {
+                ref.set(
+                    mapOf(
+                        "userId" to uid,
+                        "status" to "pending",
+                        "createdAt" to FieldValue.serverTimestamp()
+                    )
+                ).await()
+                CodeRequestResult.SENT
+            }
+            existing.getString("status") == "pending" -> CodeRequestResult.ALREADY_PENDING
+            else -> {
+                ref.update(
+                    mapOf(
+                        "status" to "pending",
+                        "createdAt" to FieldValue.serverTimestamp()
+                    )
+                ).await()
+                CodeRequestResult.SENT
+            }
+        }
     }
 
     private suspend fun readSubscription(uid: String): Subscription? {
