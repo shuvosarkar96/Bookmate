@@ -11,9 +11,9 @@
 This document specifies the requirements of **Bookmate**, a smart library Android app with AI integration. It describes what the system must do and the qualities it must have. It is the basis for the Design, Implementation, and Testing phases.
 
 ### 1.2 Scope
-Bookmate lets library users search books, read free books and Premium books (with a subscription), get AI book recommendations, and get AI summaries and help while reading. It lets library staff (Admin) manage the book catalog, the subscription plan price, and the subscriptions of Members.
+Bookmate lets library users search books, read free books and Premium books (with a subscription), get AI book recommendations, and, with a subscription, get AI summaries and help while reading. It lets library staff (Admin) manage the book catalog, the subscription plan price, and the subscriptions of Members.
 
-**In scope:** member accounts, book search and details, Free and Premium books, subscription with a simulated checkout, an in-app reader, ISBN scan, AI recommendation, AI book summary and chat (including the AI button in the reader), and Admin functions for the catalog, the plan price, and Member subscriptions.
+**In scope:** member accounts, book search and details, Free and Premium books, subscription with a simulated checkout and a redeem code, an in-app reader, ISBN scan, AI recommendation, AI book summary and chat (including the AI button in the reader), and Admin functions for the catalog, the plan price, and Member subscriptions.
 
 **Out of scope:** real payments (checkout is a simulated "Demo payment" with no card data), borrowing, reservation, renewal and fines, iOS or web version, offline mode, social features (reviews, sharing), integration with an existing university library system, and librarian upload of full book files.
 
@@ -23,7 +23,7 @@ Bookmate lets library users search books, read free books and Premium books (wit
 | Member | A normal library user |
 | Admin | Librarian or library staff who manages books, the plan price, and Member subscriptions |
 | Free book | A book that any logged-in Member can read and use AI features on |
-| Premium book | A book that only a Member with an active subscription can read. Other Members see its details and a description-based AI summary |
+| Premium book | A book that only a Member with an active subscription can read. Other Members see its details only (the AI summary needs a subscription) |
 | Subscription | The plan "Bookmate Premium" (30 days, price set by the Admin). It is active when its status is active and its end date is in the future |
 | ISBN | International Standard Book Number printed on a book |
 | Public-domain book | A book whose copyright has expired; its full text can be used freely |
@@ -60,7 +60,7 @@ Android smartphone, with internet connection for book data and AI features. Mini
 ### 2.5 Assumptions and Dependencies
 | ID | Assumption |
 |---|---|
-| A-01 | The plan "Bookmate Premium" lasts 30 days and its price is set by the Admin. Payment is simulated ("Demo payment"); there is no automatic renewal. |
+| A-01 | The plan "Bookmate Premium" lasts 30 days and its price is set by the Admin. Payment is simulated ("Demo payment"); there is no automatic renewal. Premium starts only with a redeem code issued by the owners (FR-61). |
 | A-02 | The UI language is English. |
 | A-03 | The demo catalog is a small set of books, with 5-10 public-domain books that have full text. |
 | A-04 | External services (AI and book APIs) are available and their free tiers are enough for the demo. |
@@ -124,7 +124,7 @@ Android smartphone, with internet connection for book data and AI features. Mini
 | FR-26 | The system shall let a Member choose a page range for the summary. | Could | SR-7 |
 | FR-27 | The system shall let a Member ask follow-up questions about the selected book part in a chat. | Should | SR-7 |
 | FR-28 | The system shall show the notice "AI-generated, may be inaccurate" with every AI answer. | Must | SR-6, SR-7 |
-| FR-29 | The system shall offer chapter and page-range summaries only for books with available full text that the Member can read. For other books (no full text, or a locked Premium book) it shall give a summary based on the book description only and state this clearly. | Must | SR-7 |
+| FR-29 | The system shall offer chapter and page-range summaries only for books with available full text that the Member can read. For other books (no full text) it shall give a summary based on the book description only and state this clearly. | Must | SR-7 |
 | FR-30 | The system shall show a loading state while the AI answers and a clear message if the AI service fails or the limit is reached. | Must | SR-6, SR-7 |
 
 #### Admin Functions
@@ -160,13 +160,13 @@ Android smartphone, with internet connection for book data and AI features. Mini
 | ID | Requirement | Priority | Source |
 |---|---|---|---|
 | FR-48 | The system shall show on the book detail screen whether the Member can read the book. | Must | Change 1.1 |
-| FR-49 | The system shall let any logged-in Member read Free books and use all AI features on them at no cost. | Must | Change 1.1 |
+| FR-49 | The system shall let any logged-in Member read Free books at no cost. AI help on Free books needs an active subscription (FR-64). | Must | Change 1.1 |
 | FR-50 | For a Premium book without an active subscription, the system shall show a lock card and a Subscribe button instead of Read. The server (security rules) shall also refuse the chapter text, not only the screen. | Must | Change 1.1 |
-| FR-51 | For a locked Premium book, the system shall show the book information and a description-based AI summary only. | Should | Change 1.1 |
+| FR-51 | For a locked Premium book, the system shall show the book information only. The description-based AI summary is AI help and needs an active subscription (FR-64). | Should | Change 1.1 |
 | FR-52 | The system shall provide a Subscription screen that shows the plan, the price, the 30-day period, what it unlocks, and the Member's status and end date. | Must | Change 1.1 |
-| FR-53 | The system shall provide a simulated checkout labelled "Demo payment" with no card fields and no real payment data. | Must | Change 1.1 |
+| FR-53 | The system shall provide a simulated checkout labelled "Demo payment" with no card fields and no real payment data. Confirm shall work only with a valid redeem code (FR-61). | Must | Change 1.1 |
 | FR-54 | When the subscription end date has passed, the system shall lock Premium books again and keep the Member's reading progress and saved books. | Must | Change 1.1 |
-| FR-55 | The system shall let a Member renew by subscribing again. The new period is added after the current end date. | Should | Change 1.1 |
+| FR-55 | The system shall let a Member renew by subscribing again with a new redeem code. The new period is added after the current end date. | Should | Change 1.1 |
 | FR-56 | The system shall show the subscription status on the Profile screen. | Should | Change 1.1 |
 | FR-57 | The system shall remind a Member before the subscription ends. | Could | Change 1.1 |
 
@@ -176,6 +176,10 @@ Android smartphone, with internet connection for book data and AI features. Mini
 | FR-58 | The system shall let an Admin set the price of the plan. | Should | SR value (library staff) |
 | FR-59 | The system shall let an Admin list Members with their subscription status. | Should | SR value (library staff) |
 | FR-60 | The system shall let an Admin activate, extend, or end the subscription of a Member (for example after payment at the library desk). | Should | SR value (library staff) |
+| FR-61 | The system shall let a Member start or extend a Premium subscription only by entering a valid redeem code at the checkout. A code works once, only for the account it was issued for, and only until it expires. The server (security rules) shall also refuse a subscription write that has no valid code. | Must | Team decision (redeem codes) |
+| FR-62 | The system shall let a Member who has no code tap "Request a code", which asks the owners to issue one. | Should | Team decision (redeem codes) |
+| FR-63 | The owners shall be able to issue a unique redeem code for one Member, for all Members, or for every pending request, using the seed tool. A code gives 30 days of Premium and can be redeemed for 14 days after it is issued. | Should | Team decision (redeem codes) |
+| FR-64 | The system shall allow AI help (summary, recap, explain, and questions in the chat) only for a Member with an active subscription. Without it, the system shall show a Premium message with a Subscribe button and send no AI request. | Must | Team decision (redeem codes) |
 
 ### 3.2 Non-Functional Requirements
 
@@ -239,14 +243,14 @@ Numbers marked as **target** are goals to be verified in testing.
 
 **UC-03 Subscribe to read a Premium book**
 - Actor: Member. Precondition: Member is logged in and has no active subscription (or wants to renew).
-- Main flow: (1) Member opens a Premium book and sees the lock card. (2) Member taps Subscribe to read. (3) System shows the Subscription screen with the plan, price, 30 days, and what it unlocks. (4) Member continues to the checkout and confirms the "Demo payment". (5) System creates or extends the subscription and shows the end date. (6) Member can now read Premium books.
-- Alternate flow: Subscription already active -> system shows the status and end date; subscribing again adds a new period after the current end date (FR-55). Checkout fails (no internet or service error) -> system shows an error message and nothing changes.
-- Related: FR-48 to FR-56.
+- Main flow: (1) Member opens a Premium book and sees the lock card. (2) Member taps Subscribe to read. (3) System shows the Subscription screen with the plan, price, 30 days, and what it unlocks. (4) Member continues to the checkout, enters the redeem code received from the owners, and confirms the "Demo payment". (5) System creates or extends the subscription and shows the end date. (6) Member can now read Premium books.
+- Alternate flow: Subscription already active -> system shows the status and end date; subscribing again adds a new period after the current end date (FR-55). Checkout fails (no internet or service error) -> system shows an error message and nothing changes. Code not valid, already used or expired -> system shows that message and nothing changes (FR-61). Member has no code -> Member taps "Request a code" and the owners are asked to issue one (FR-62).
+- Related: FR-48 to FR-56 and FR-61 to FR-63.
 
 **UC-05 Get an AI book summary**
-- Actor: Member. Precondition: Member is logged in and has internet.
+- Actor: Member. Precondition: Member is logged in, has an active subscription (FR-64), and has internet.
 - Main flow: (1) Member opens a book and taps Summarize. (2) Member chooses Whole book, Chapter, or Page range. (3) System gets the matching text. (4) System sends the request to the AI service and shows a loading state. (5) System shows the summary with the notice "AI-generated, may be inaccurate". (6) Member may ask follow-up questions in the chat.
-- Alternate flow: Book has no full text → system gives a description-based summary and says so (the same applies to a locked Premium book). AI service fails or limit reached → system shows an error message and lets the user retry later.
+- Alternate flow: Book has no full text → system gives a description-based summary and says so (a locked Premium book gets no AI summary without a subscription, FR-64). AI service fails or limit reached → system shows an error message and lets the user retry later.
 - Related: FR-24 to FR-30.
 
 **UC-06 Get an AI recommendation**
@@ -274,7 +278,7 @@ Numbers marked as **target** are goals to be verified in testing.
 - Related: FR-58 to FR-60.
 
 **UC-10 Read a book with AI help**
-- Actor: Member. Precondition: Member is logged in, the book has full text, and the Member can read it (Free book, or Premium book with an active subscription).
+- Actor: Member. Precondition: Member is logged in, has an active subscription (FR-64), the book has full text, and the Member can read it (Free book, or Premium book).
 - Main flow: (1) Member taps Read on the book detail screen. (2) System opens the Reader at the saved position. (3) Member reads and moves between chapters; the system saves the position. (4) Member taps the floating AI button and chooses: summarize this chapter, recap so far, explain this part, or ask a question. (5) System sends only the text up to the reading position to the AI service and shows the answer with the notice "AI-generated, may be inaccurate".
 - Alternate flow: AI service fails or the limit is reached -> system shows an error message and lets the Member retry later.
 - Related: FR-28, FR-30, FR-36 to FR-41.

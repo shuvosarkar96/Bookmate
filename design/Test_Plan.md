@@ -16,8 +16,8 @@ This plan describes how the team checks that Bookmate meets the SRS. It defines 
 
 | Level | What is tested | Tool | Owner |
 |---|---|---|---|
-| Unit (U) | Use cases, ViewModels, TextSelector, PromptBuilder, recommendation checks, subscription rules (active status, end date, renew) | JUnit and a mocking library | Shuvo, each developer for own code (216 automated tests) |
-| Emulator (E) | Firestore security rules, including the Premium text lock and the subscription write limits (55 automated tests) | Firebase Local Emulator Suite, Node test runner | Sudipta |
+| Unit (U) | Use cases, ViewModels, TextSelector, PromptBuilder, recommendation checks, subscription rules (active status, end date, renew), redeem code format, AI access rule | JUnit and a mocking library | Shuvo, each developer for own code (224 automated tests) |
+| Emulator (E) | Firestore security rules, including the Premium text lock and the subscription write limits, redeem codes and code requests (75 automated tests) | Firebase Local Emulator Suite, Node test runner | Sudipta |
 | UI (UI) | Key flows: login, search, subscribe, Reader AI sheet | Compose UI tests (optional, if time allows) | Shuvo |
 | Manual (M) | All screens and flows on a real phone and the emulator | Test cases in section 9 | Nafis, all members |
 | Review (R) | Code, repository, and documents against the Project Standards | Checklist | Nafis, Shuvo |
@@ -48,14 +48,14 @@ Each developer also tests their own work before opening a pull request (Project 
 | 1 book with full text and no stored summary | Live summary path |
 | 2 books added by an Admin in the app (no full text; the seed has none) | Description-based summary (FR-29) |
 | 1 Free book and 1 Premium book with full text | Free access and Premium lock (FR-48 to FR-51) |
-| 1 Premium book added by an Admin in the app (no full text) | Locked book shows the description-based summary (FR-51) |
+| 1 Premium book added by an Admin in the app (no full text) | Locked book shows the book information only; the summary shows the Premium message (FR-51, FR-64) |
 
 ## 5. Roles
 
 | Person | Responsibility |
 |---|---|
 | Sadik Md Nafis | Owns this plan, runs manual and system tests, writes bug reports, updates the RTM results |
-| Karmaker Sudipta | Emulator tests for the security rules (55 rules tests), test data and seed script |
+| Karmaker Sudipta | Emulator tests for the security rules (75 rules tests), test data and seed script |
 | Sarkar Shuvo | Unit tests for logic and AI parts, fixes critical bugs, approves the release |
 
 ## 6. Process Rules
@@ -88,7 +88,7 @@ Each developer also tests their own work before opening a pull request (Project 
 3. Open a full-text book in the Reader and use the AI button for a recap.
 4. Ask the AI a question and see the AI notice.
 5. Ask for a recommendation.
-6. Open a Premium book, see the lock card, subscribe with the Demo payment, and read the book.
+6. Open a Premium book, see the lock card, subscribe with a redeem code (Demo payment screen), and read the book. Without a subscription the AI shows the Premium message.
 7. Log in as Admin, open the Member list, and extend or end a subscription.
 
 ## 8. AI Test Method
@@ -153,11 +153,11 @@ Type: **U** unit, **E** emulator, **UI** UI test, **M** manual, **R** review. Pr
 | TC-46 | FR-46 | Should | In Settings change text size, switch reminders, open "How Bookmate AI works", log out. | Reader text size changes; the other actions work. | M |
 | TC-47 | FR-47 | Could | Open Notifications after a subscription reminder (ending and ended). | Both appear and can be marked read. | M |
 | TC-62 | FR-48 | Must | Open a Free book and a Premium book as Member A, then as Member B. | Book Detail shows whether the Member can read the book: Read for Free books and for Member B; the lock state for Premium books as Member A. | M |
-| TC-63 | FR-49 | Must | As Member A open a Free book, read it, and use all AI options. | The Reader opens and all AI features work at no cost. | M |
+| TC-63 | FR-49 | Must | As Member A (no subscription) open a Free book and read it; then try the AI options. | The Reader opens and the book can be read at no cost; the AI options show the Premium message (FR-64). | M |
 | TC-64 | FR-50 | Must | As Member A open a Premium book; then try to read its chapter text through the rules. | A lock card and a Subscribe button replace Read; the rules test shows the chapter text is refused. | M, E |
-| TC-65 | FR-51 | Should | As Member A open a locked Premium book and ask for a summary. | Only book information and a description-based summary with the AI notice are available; no chapter text is used. | M |
+| TC-65 | FR-51 | Should | As Member A (no subscription) open a locked Premium book and tap the summary. | Only book information is shown; the summary shows the Premium message (FR-64); no chapter text is used. | M |
 | TC-66 | FR-52 | Must | Open the Subscription screen as Member A and as Member B. | The plan, price, 30-day period, and what it unlocks are shown; Member B also sees the status and end date. | M |
-| TC-67 | FR-53 | Must | As Member A subscribe through the checkout. | The screen is labelled "Demo payment" and has no card fields; after confirming, the status is active, the end date is 30 days later, and Premium books open. | M, E |
+| TC-67 | FR-53 | Must | As Member A subscribe through the checkout. | The screen is labelled "Demo payment" and has no card fields; after entering a valid redeem code and confirming, the status is active, the end date is 30 days later, and Premium books open. | M, E |
 | TC-68 | FR-54 | Must | Open a Premium book as Member C (end date in the past). | Premium books are locked again; reading progress and saved books are still there. | M, U, E |
 | TC-69 | FR-55 | Should | As Member B subscribe again before the end date. | The new 30 days are added after the current end date. | M, U |
 | TC-70 | FR-56 | Should | Open the Profile as Member A, B, and C. | The subscription status shows: none, active with end date, ended. | M |
@@ -165,18 +165,23 @@ Type: **U** unit, **E** emulator, **UI** UI test, **M** manual, **R** review. Pr
 | TC-72 | FR-58 | Should | As Admin change the plan price; then open the Subscription screen as a Member; try the same change as a Member. | The new price is shown; the Member change is refused. | M, E |
 | TC-73 | FR-59 | Should | As Admin open the Member list with subscription status. | Members are listed with their status. | M |
 | TC-74 | FR-60 | Should | As Admin activate, extend, and end the subscription of a Member. | Status and end date change, and the Member Premium access changes with them. | M, E |
+| TC-75 | FR-61 | Must | As Member A (not subscribed) open the checkout, enter a wrong code and confirm; then enter the code issued for Member A and confirm. | The wrong code shows "This code is not valid for your account." and nothing changes; the right code makes the subscription active for 30 days, the code becomes used, and Premium books open. | M, U, E |
+| TC-76 | FR-61 | Must | Try to redeem a code that is already used, expired, or issued for another Member; try to write a subscription without a code (rules tests). | All are refused by the rules; the screen shows the matching message (not valid, already used, or expired). | E, U |
+| TC-77 | FR-62 | Should | As Member A tap "Request a code", then tap it again. | The first tap shows that the request was sent and creates `codeRequests/{uid}` with status pending; the second shows that a request is already waiting. | M, E |
+| TC-78 | FR-63 | Should | As an owner run `seed.py --only codes` with `--email`, with `--all-members`, and with no flag (pending requests). | A unique 12-character code per Member is printed; pending requests become done; each code expires 14 days after it is issued. | R |
+| TC-79 | FR-64 | Must | As a Member without an active subscription use AI from the Reader sheet, from the Book Detail summary, and from the AI tab. | A Premium message with a Subscribe button is shown and no AI request is sent; after subscribing the AI answers. | M, U |
 
 ### 9.2 Non-Functional
 
 | ID | Req | Priority | Test | Expected result | Type |
 |---|---|---|---|---|---|
-| TC-48 | NFR-01 | Should | Let three people who did not build the app search for a book, open a Free book, and ask the AI, without help. Note where they get stuck. | All three finish; problems are listed as Minor or Major bugs. | M |
+| TC-48 | NFR-01 | Should | Let three people who did not build the app search for a book, open a Free book, and ask the AI (with a subscribed test account), without help. Note where they get stuck. | All three finish; problems are listed as Minor or Major bugs. | M |
 | TC-49 | NFR-02 | Should | Run a search five times on a normal connection. | Results appear within 3 seconds (target). | M |
 | TC-50 | NFR-03 | Should | Send five AI requests. | The loading state shows at once; a typical answer arrives within 15 seconds (target). | M |
 | TC-51 | NFR-04 | Must | Go through every screen with the internet off, with an empty result, and with a failed request. | No crash; a clear message each time. | M |
 | TC-52 | NFR-05 | Must | Check the Firestore data and the app logs. | No password in plain text. | R |
 | TC-53 | NFR-06 | Must | Search the repository and the code for keys; check `.gitignore`. | No AI or API key in the repository; `local.properties` and `google-services.json` are ignored. | R |
-| TC-54 | NFR-07 | Must | Run the rules tests (npm test in implementation\firebase): a Member tries Admin actions, reads the data of another user, reads Premium chapter text without an active subscription, and writes the subscription of another user. | All are denied; all 55 tests pass. | E |
+| TC-54 | NFR-07 | Must | Run the rules tests (npm test in implementation\firebase): a Member tries Admin actions, reads the data of another user, reads Premium chapter text without an active subscription, and writes a subscription (their own without a valid redeem code, or another user's). | All are denied; all 75 tests pass. | E |
 | TC-55 | NFR-08 | Should | Compare stored fields with the Database Design; check that AI chat is not stored. | Only the listed fields exist; no chat is stored; test accounts use sample data. | R |
 | TC-56 | NFR-09 | Must | Review the code and use every AI feature. | All AI answers use the one shared answer component with the notice. | R, M |
 | TC-57 | NFR-10 | Must | Compare the books with full text to the list of public-domain books. | Every full-text book is public domain and shows its source. | R |
@@ -189,10 +194,10 @@ Type: **U** unit, **E** emulator, **UI** UI test, **M** manual, **R** review. Pr
 
 | Suite | Count | Location and command | Covers |
 |---|---|---|---|
-| Unit tests | 216 | `implementation\Bookmate`, Gradle unit tests (see README for the Java setup) | App logic: use cases, ViewModels, AI helper classes |
-| Rules tests | 55 | `implementation\firebase`, `npm test` | Firestore security rules: Premium text lock, subscription writes, roles, user data |
+| Unit tests | 224 | `implementation\Bookmate`, Gradle unit tests (see README for the Java setup) | App logic: use cases, ViewModels, AI helper classes |
+| Rules tests | 75 | `implementation\firebase`, `npm test` | Firestore security rules: Premium text lock, subscription writes, redeem codes, code requests, roles, user data |
 
-These suites support TC-54, TC-64, TC-67, TC-68, TC-72, and TC-74. Both run without real data.
+These suites support TC-54, TC-64, TC-67, TC-68, TC-72, TC-74, TC-75, TC-76, and TC-79. Both run without real data.
 
 ## 10. Reporting
 - Each result (Pass or Fail) is written in the **Result** column of the RTM, and the code reference in the **Code** column.

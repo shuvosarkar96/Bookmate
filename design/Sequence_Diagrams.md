@@ -102,12 +102,14 @@ sequenceDiagram
   FS-->>SR: Plan and current subscription or none
   SR-->>VM: Plan, status, end date
   VM-->>S: Show plan, price, 30 days, what it unlocks, status
-  M->>S: Tap Subscribe and confirm the Demo payment
-  S->>VM: Subscribe
-  VM->>SR: Subscribe
-  Note over SR: New end date is 30 days after the current end date if still active, otherwise 30 days after now
-  SR->>FS: Write subscriptions/uid with status active and startedBy member
-  alt Rules accept (own document, end date at most 65 days ahead)
+  M->>S: Enter the redeem code and confirm the Demo payment
+  S->>VM: Confirm
+  VM->>SR: Redeem the code
+  SR->>FS: Read redeemCodes/code
+  FS-->>SR: The code (only if it was issued for this Member)
+  Note over SR: New end date is the code period (30 days) after the current end date if still active, otherwise after now
+  SR->>FS: One batched write: mark the code used and write subscriptions/uid with status active, startedBy code, codeId
+  alt Rules accept (own unused code, not expired, end date within the code period plus 1 day)
     FS-->>SR: Saved
     SR-->>VM: Success
     VM-->>S: Show the new end date
@@ -137,7 +139,7 @@ sequenceDiagram
     S->>FS: Read chapters (the security rules check access)
     FS-->>S: Chapter text
   else Premium book and no active subscription
-    VM-->>S: Show lock card, Subscribe button, description, and description-based AI summary
+    VM-->>S: Show lock card, Subscribe button, and description (the AI summary needs a subscription)
     Note over S,FS: If the chapter text were requested anyway, the security rules refuse it
   else No full text
     VM-->>S: Show the book information without a Read button
@@ -305,5 +307,7 @@ sequenceDiagram
 
 ## 4. Notes for Implementation
 - Every ViewModel call ends in a `UiState` of Success or Error, so each diagram's error branch becomes an error message on screen (FR-30, NFR-04).
-- Diagram 3.3 (Member subscribes) and 3.5 (Admin writes a subscription) are the two places where a subscription is written; their test cases must cover the failure branch. The security rules behind diagram 3.4 are covered by the 55 emulator tests in `implementation/firebase`.
+- Diagram 3.3 (Member subscribes) and 3.5 (Admin writes a subscription) are the two places where a subscription is written; their test cases must cover the failure branch. The security rules behind diagram 3.4 are covered by the 75 emulator tests in `implementation/firebase`.
 - Diagram 3.6 is the most important AI test: the text sent must never include paragraphs after the reader's position (FR-40, FR-41).
+- Diagram 3.3 also covers the failure messages for a code that is not valid, already used, or expired (FR-61). "Request a code" writes `codeRequests/{uid}` as pending; the owners then issue codes with the seed tool (FR-62, FR-63).
+- Every AI request (Reader sheet, Book Detail summary, AI tab chips and questions) passes `AiChatViewModel.send`, which reads the subscription first (FR-64). Without an active subscription no AI request is sent and a Premium dialog with a Subscribe button is shown.
