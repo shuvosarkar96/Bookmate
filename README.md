@@ -1,6 +1,6 @@
 # BOOKMATE
 
-Smart library Android app with AI help. Members read free books, subscribe with a redeem code (simulated payment) to read Premium books and to ask an AI assistant about the book they are reading. Admins manage the catalog, the plan price and Member subscriptions.
+Smart library Android app with AI help. Members read free books, subscribe with a redeem code (simulated payment, and can cancel it) to read Premium books and to ask an AI assistant about the book they are reading. Admins manage the catalog, the plan price and Member subscriptions.
 
 Team: Sarkar Shuvo (lead, Android, AI), Sudipta (backend and data), Sadik Md Nafis (QA and documents).
 

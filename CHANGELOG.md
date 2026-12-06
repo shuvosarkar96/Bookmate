@@ -2,6 +2,16 @@
 
 All notable changes per release. Dates come from the git tags and merged pull requests (PR). Both tags were created on 2026-12-05.
 
+## Unreleased (planned v1.2)
+
+Members can cancel their own subscription.
+
+- **Cancel subscription (PR #25, #26).** On the Subscription screen an active Member sees "Cancel subscription". A dialog names the date Premium would have ended. After the confirm, Premium books and AI help stop at once, a notice is shown, and the status reads "Ended on <date>". The Member can subscribe again with a new redeem code. The Profile card has a "Manage subscription" button that opens this screen.
+- **Security rules (PR #25).** A Member may update only their own subscription, only from active to ended, only the fields `status`, `endDate` and `updatedAt`, and never to a later end date. The new rules must be published in the Firebase console (done on 2026-12-06).
+- **Tests.** 7 new rules tests (82 in total, all pass; see `evidence/rules-tests-v1.2.txt`).
+- **Requirement.** FR-65 added (SRS 1.2, RTM 1.4, Test Plan 1.2 with TC-80).
+- **Wording.** "Expired on <date>" now reads "Ended on <date>".
+
 ## v1.1 — 2026-12-05
 
 Premium by redeem code, and AI help for subscribers only.

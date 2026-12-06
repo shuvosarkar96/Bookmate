@@ -1,0 +1,662 @@
+Bookmate Firestore rules tests, cancel subscription (planned v1.2)
+Date: 2026-12-06   Commit: 8733411
+Command: npm test (in implementation/firebase)
+----
+
+> test
+> firebase emulators:exec --only firestore --project demo-bookmate "node --test"
+
+i  emulators: Starting emulators: firestore
+i  emulators: Detected demo project ID "demo-bookmate", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  firestore: Firestore Emulator logging to firestore-debug.log
+✔  firestore: Firestore Emulator was started in standard edition.
+✔  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: node --test
+TAP version 13
+# Subtest: firestore.rules
+    # Subtest: signed-out user
+        # Subtest: cannot read a book
+        ok 1 - cannot read a book
+          ---
+          duration_ms: 492.211205
+          type: 'test'
+          ...
+        # Subtest: cannot read a user profile
+        ok 2 - cannot read a user profile
+          ---
+          duration_ms: 168.593987
+          type: 'test'
+          ...
+        # Subtest: cannot read config
+        ok 3 - cannot read config
+          ---
+          duration_ms: 128.473479
+          type: 'test'
+          ...
+        1..3
+    ok 1 - signed-out user
+      ---
+      duration_ms: 790.098428
+      type: 'suite'
+      ...
+    # Subtest: books
+        # Subtest: Member can read a book
+        ok 1 - Member can read a book
+          ---
+          duration_ms: 132.140018
+          type: 'test'
+          ...
+# [2026-12-06T11:29:17.195Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df011 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L56:23 for 'create' @ L56, evaluation error at L56:23 for 'update' @ L56, false for 'create' @ L56
+        # Subtest: Member cannot create a book
+        ok 2 - Member cannot create a book
+          ---
+          duration_ms: 189.522043
+          type: 'test'
+          ...
+# [2026-12-06T11:29:17.340Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df013 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L56:23 for 'update' @ L56, false for 'update' @ L56
+        # Subtest: Member cannot edit a book
+        ok 3 - Member cannot edit a book
+          ---
+          duration_ms: 144.500651
+          type: 'test'
+          ...
+# [2026-12-06T11:29:17.463Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df015 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L56:23 for 'delete' @ L56, false for 'delete' @ L56
+        # Subtest: Member cannot delete a book
+        ok 4 - Member cannot delete a book
+          ---
+          duration_ms: 122.343528
+          type: 'test'
+          ...
+        # Subtest: Admin can create a book
+        ok 5 - Admin can create a book
+          ---
+          duration_ms: 109.381449
+          type: 'test'
+          ...
+        1..5
+    ok 2 - books
+      ---
+      duration_ms: 698.844151
+      type: 'suite'
+      ...
+    # Subtest: chapters and extras (text access)
+        # Subtest: Member can read a free chapter
+        ok 1 - Member can read a free chapter
+          ---
+          duration_ms: 103.950846
+          type: 'test'
+          ...
+        # Subtest: Member can read free-book extras
+        ok 2 - Member can read free-book extras
+          ---
+          duration_ms: 92.765435
+          type: 'test'
+          ...
+        # Subtest: Member without subscription cannot read a premium chapter
+        ok 3 - Member without subscription cannot read a premium chapter
+          ---
+          duration_ms: 95.326998
+          type: 'test'
+          ...
+        # Subtest: Member without subscription cannot read premium extras
+        ok 4 - Member without subscription cannot read premium extras
+          ---
+          duration_ms: 113.419389
+          type: 'test'
+          ...
+        # Subtest: Member with active subscription can read a premium chapter
+        ok 5 - Member with active subscription can read a premium chapter
+          ---
+          duration_ms: 103.316841
+          type: 'test'
+          ...
+        # Subtest: Member with active subscription can read premium extras
+        ok 6 - Member with active subscription can read premium extras
+          ---
+          duration_ms: 105.671598
+          type: 'test'
+          ...
+        # Subtest: Member with expired end date cannot read a premium chapter
+        ok 7 - Member with expired end date cannot read a premium chapter
+          ---
+          duration_ms: 87.090802
+          type: 'test'
+          ...
+        # Subtest: Member with status 'expired' cannot read a premium chapter
+        ok 8 - Member with status 'expired' cannot read a premium chapter
+          ---
+          duration_ms: 99.135312
+          type: 'test'
+          ...
+        # Subtest: Admin can read a premium chapter
+        ok 9 - Admin can read a premium chapter
+          ---
+          duration_ms: 84.805602
+          type: 'test'
+          ...
+# [2026-12-06T11:29:18.550Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df02b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L57:89 for 'create' @ L57, evaluation error at L57:89 for 'update' @ L57, false for 'create' @ L57
+        # Subtest: Member cannot write a chapter
+        ok 10 - Member cannot write a chapter
+          ---
+          duration_ms: 91.578125
+          type: 'test'
+          ...
+# [2026-12-06T11:29:18.649Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df02d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L58:89 for 'create' @ L58, evaluation error at L58:89 for 'update' @ L58, false for 'update' @ L58
+        # Subtest: Member cannot write extras
+        ok 11 - Member cannot write extras
+          ---
+          duration_ms: 97.987699
+          type: 'test'
+          ...
+        # Subtest: Admin can write a chapter
+        ok 12 - Admin can write a chapter
+          ---
+          duration_ms: 95.548969
+          type: 'test'
+          ...
+        1..12
+    ok 3 - chapters and extras (text access)
+      ---
+      duration_ms: 1171.522796
+      type: 'suite'
+      ...
+    # Subtest: subscriptions
+        # Subtest: Member can read own subscription
+        ok 1 - Member can read own subscription
+          ---
+          duration_ms: 69.600797
+          type: 'test'
+          ...
+        # Subtest: Member cannot read another subscription
+        ok 2 - Member cannot read another subscription
+          ---
+          duration_ms: 79.252804
+          type: 'test'
+          ...
+        # Subtest: Admin can read any subscription
+        ok 3 - Admin can read any subscription
+          ---
+          duration_ms: 75.783829
+          type: 'test'
+          ...
+# [2026-12-06T11:29:19.064Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df037 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L62:23 for 'create' @ L62, false for 'create' @ L64, evaluation error at L62:23 for 'update' @ L62, false for 'update' @ L64, false for 'update' @ L71, false for 'create' @ L62, false for 'create' @ L64
+        # Subtest: Member cannot create own subscription without a code (old demo write)
+        ok 4 - Member cannot create own subscription without a code (old demo write)
+          ---
+          duration_ms: 95.022466
+          type: 'test'
+          ...
+        # Subtest: Member can redeem own unused code
+        ok 5 - Member can redeem own unused code
+          ---
+          duration_ms: 111.167279
+          type: 'test'
+          ...
+# [2026-12-06T11:29:19.263Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df03b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L82:24 for 'update' @ L82, evaluation error at L62:23 for 'create' @ L62, evaluation error at L64:32 for 'create' @ L64, evaluation error at L62:23 for 'update' @ L62, evaluation error at L64:32 for 'update' @ L64, false for 'update' @ L71, false for 'create' @ L62, false for 'create' @ L64
+        # Subtest: Member cannot redeem a code bound to another account
+        ok 6 - Member cannot redeem a code bound to another account
+          ---
+          duration_ms: 87.587406
+          type: 'test'
+          ...
+# [2026-12-06T11:29:19.351Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df03d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L82:24 for 'update' @ L82, evaluation error at L62:23 for 'create' @ L62, evaluation error at L64:32 for 'create' @ L64, evaluation error at L62:23 for 'update' @ L62, evaluation error at L64:32 for 'update' @ L64, false for 'update' @ L71, false for 'create' @ L62, false for 'create' @ L64
+        # Subtest: Member cannot redeem a code that is already used
+        ok 7 - Member cannot redeem a code that is already used
+          ---
+          duration_ms: 88.213401
+          type: 'test'
+          ...
+# [2026-12-06T11:29:19.444Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df03f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L82:24 for 'update' @ L82, evaluation error at L62:23 for 'create' @ L62, evaluation error at L64:32 for 'create' @ L64, evaluation error at L62:23 for 'update' @ L62, evaluation error at L64:32 for 'update' @ L64, false for 'update' @ L71, false for 'create' @ L62, false for 'create' @ L64
+        # Subtest: Member cannot redeem an expired code
+        ok 8 - Member cannot redeem an expired code
+          ---
+          duration_ms: 92.391053
+          type: 'test'
+          ...
+# [2026-12-06T11:29:19.536Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df041 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L62:23 for 'create' @ L62, evaluation error at L64:32 for 'create' @ L64, evaluation error at L62:23 for 'update' @ L62, evaluation error at L64:32 for 'update' @ L64, false for 'update' @ L71, false for 'create' @ L62, false for 'create' @ L64
+        # Subtest: Member cannot write a subscription without marking the code used
+        ok 9 - Member cannot write a subscription without marking the code used
+          ---
+          duration_ms: 92.057735
+          type: 'test'
+          ...
+# [2026-12-06T11:29:19.645Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df043 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L82:24 for 'update' @ L82, evaluation error at L62:23 for 'create' @ L62, evaluation error at L64:32 for 'create' @ L64, evaluation error at L62:23 for 'update' @ L62, evaluation error at L64:32 for 'update' @ L64, false for 'update' @ L71, false for 'update' @ L82, false for 'create' @ L62, false for 'create' @ L64
+        # Subtest: Member cannot get longer than the code period
+        ok 10 - Member cannot get longer than the code period
+          ---
+          duration_ms: 109.165408
+          type: 'test'
+          ...
+        # Subtest: Member with an active subscription can renew by code
+        ok 11 - Member with an active subscription can renew by code
+          ---
+          duration_ms: 92.181754
+          type: 'test'
+          ...
+        # Subtest: Member can cancel own active subscription
+        ok 12 - Member can cancel own active subscription
+          ---
+          duration_ms: 91.442099
+          type: 'test'
+          ...
+# [2026-12-06T11:29:19.906Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df049 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L62:23 for 'update' @ L62, evaluation error at L64:32 for 'update' @ L64, evaluation error at L71:24 for 'update' @ L71, false for 'update' @ L62, false for 'update' @ L64, false for 'update' @ L71
+        # Subtest: Member cannot cancel and extend the end date at once
+        ok 13 - Member cannot cancel and extend the end date at once
+          ---
+          duration_ms: 76.455636
+          type: 'test'
+          ...
+# [2026-12-06T11:29:19.981Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df04b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L62:23 for 'update' @ L62, evaluation error at L64:32 for 'update' @ L64, evaluation error at L71:24 for 'update' @ L71, false for 'update' @ L62, false for 'update' @ L64, false for 'update' @ L71
+        # Subtest: Member cannot change other fields while cancelling
+        ok 14 - Member cannot change other fields while cancelling
+          ---
+          duration_ms: 75.659524
+          type: 'test'
+          ...
+# [2026-12-06T11:29:20.069Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df04d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L62:23 for 'update' @ L62, false for 'update' @ L64, false for 'update' @ L71, false for 'update' @ L62, false for 'update' @ L64, false for 'update' @ L71
+        # Subtest: Member cannot cancel another Member subscription
+        ok 15 - Member cannot cancel another Member subscription
+          ---
+          duration_ms: 88.10391
+          type: 'test'
+          ...
+# [2026-12-06T11:29:20.152Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df04f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L62:23 for 'update' @ L62, evaluation error at L64:32 for 'update' @ L64, evaluation error at L71:24 for 'update' @ L71, false for 'update' @ L62, false for 'update' @ L64, false for 'update' @ L71
+        # Subtest: Member cannot switch a subscription back to active without a code
+        ok 16 - Member cannot switch a subscription back to active without a code
+          ---
+          duration_ms: 82.919508
+          type: 'test'
+          ...
+        # Subtest: After cancelling, Member cannot read a premium chapter
+        ok 17 - After cancelling, Member cannot read a premium chapter
+          ---
+          duration_ms: 96.318183
+          type: 'test'
+          ...
+        # Subtest: After cancelling, Member can subscribe again with a new code
+        ok 18 - After cancelling, Member can subscribe again with a new code
+          ---
+          duration_ms: 120.9462
+          type: 'test'
+          ...
+# [2026-12-06T11:29:20.450Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df057 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L62:23 for 'create' @ L62, false for 'create' @ L64, evaluation error at L62:23 for 'update' @ L62, false for 'update' @ L64, false for 'update' @ L71, false for 'create' @ L62, false for 'create' @ L64
+        # Subtest: Member cannot write another user's subscription
+        ok 19 - Member cannot write another user's subscription
+          ---
+          duration_ms: 80.379514
+          type: 'test'
+          ...
+# [2026-12-06T11:29:20.535Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df059 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L82:24 for 'update' @ L82, evaluation error at L62:23 for 'create' @ L62, false for 'create' @ L64, evaluation error at L62:23 for 'update' @ L62, false for 'update' @ L64, false for 'update' @ L71, false for 'update' @ L82, false for 'create' @ L62, false for 'create' @ L64
+        # Subtest: Member cannot mark a code redemption as startedBy admin
+        ok 20 - Member cannot mark a code redemption as startedBy admin
+          ---
+          duration_ms: 84.30722
+          type: 'test'
+          ...
+        # Subtest: Admin can write any subscription
+        ok 21 - Admin can write any subscription
+          ---
+          duration_ms: 84.90339
+          type: 'test'
+          ...
+        1..21
+    ok 4 - subscriptions
+      ---
+      duration_ms: 1875.402779
+      type: 'suite'
+      ...
+    # Subtest: redeem codes
+        # Subtest: Member can read a code bound to own account
+        ok 1 - Member can read a code bound to own account
+          ---
+          duration_ms: 71.977972
+          type: 'test'
+          ...
+        # Subtest: Member cannot read a code bound to another account
+        ok 2 - Member cannot read a code bound to another account
+          ---
+          duration_ms: 60.038865
+          type: 'test'
+          ...
+        # Subtest: Member cannot read a code that does not exist
+        ok 3 - Member cannot read a code that does not exist
+          ---
+          duration_ms: 70.96992
+          type: 'test'
+          ...
+        # Subtest: Member cannot list codes
+        ok 4 - Member cannot list codes
+          ---
+          duration_ms: 103.925096
+          type: 'test'
+          ...
+        # Subtest: Admin can list codes
+        ok 5 - Admin can list codes
+          ---
+          duration_ms: 109.244306
+          type: 'test'
+          ...
+        # Subtest: Admin can create a code
+        ok 6 - Admin can create a code
+          ---
+          duration_ms: 93.970329
+          type: 'test'
+          ...
+# [2026-12-06T11:29:21.208Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df069 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L81:32 for 'create' @ L81, evaluation error at L82:24 for 'update' @ L82, false for 'create' @ L81
+        # Subtest: Member cannot create a code
+        ok 7 - Member cannot create a code
+          ---
+          duration_ms: 77.431733
+          type: 'test'
+          ...
+# [2026-12-06T11:29:21.281Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df06b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L82:24 for 'update' @ L82, false for 'update' @ L82
+        # Subtest: Member cannot mark a code used without the subscription write
+        ok 8 - Member cannot mark a code used without the subscription write
+          ---
+          duration_ms: 72.901116
+          type: 'test'
+          ...
+# [2026-12-06T11:29:21.361Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df06d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L82:24 for 'update' @ L82, evaluation error at L62:23 for 'create' @ L62, evaluation error at L64:32 for 'create' @ L64, evaluation error at L62:23 for 'update' @ L62, evaluation error at L64:32 for 'update' @ L64, false for 'update' @ L71, false for 'update' @ L82
+        # Subtest: Member cannot change other code fields while redeeming
+        ok 9 - Member cannot change other code fields while redeeming
+          ---
+          duration_ms: 80.508661
+          type: 'test'
+          ...
+        1..9
+    ok 5 - redeem codes
+      ---
+      duration_ms: 741.635237
+      type: 'suite'
+      ...
+    # Subtest: code requests
+        # Subtest: Member can create own request
+        ok 1 - Member can create own request
+          ---
+          duration_ms: 74.747239
+          type: 'test'
+          ...
+# [2026-12-06T11:29:21.504Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df071 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L95:24 for 'create' @ L95, evaluation error at L99:24 for 'update' @ L99, false for 'create' @ L95
+        # Subtest: Member cannot create a request for another account
+        ok 2 - Member cannot create a request for another account
+          ---
+          duration_ms: 66.918236
+          type: 'test'
+          ...
+# [2026-12-06T11:29:21.570Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df073 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L95:24 for 'create' @ L95, evaluation error at L99:24 for 'update' @ L99, false for 'create' @ L95
+        # Subtest: Member cannot create a request that is already done
+        ok 3 - Member cannot create a request that is already done
+          ---
+          duration_ms: 66.768676
+          type: 'test'
+          ...
+        # Subtest: Member cannot read another request
+        ok 4 - Member cannot read another request
+          ---
+          duration_ms: 69.37714
+          type: 'test'
+          ...
+        # Subtest: Admin can read and finish a request
+        ok 5 - Admin can read and finish a request
+          ---
+          duration_ms: 109.941097
+          type: 'test'
+          ...
+# [2026-12-06T11:29:21.829Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df07a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L99:24 for 'update' @ L99, false for 'update' @ L99
+        # Subtest: Member cannot change own pending request
+        ok 6 - Member cannot change own pending request
+          ---
+          duration_ms: 79.265833
+          type: 'test'
+          ...
+        # Subtest: Member can ask again after the request was done
+        ok 7 - Member can ask again after the request was done
+          ---
+          duration_ms: 85.88964
+          type: 'test'
+          ...
+        1..7
+    ok 6 - code requests
+      ---
+      duration_ms: 553.604143
+      type: 'suite'
+      ...
+    # Subtest: users
+        # Subtest: owner can read own profile
+        ok 1 - owner can read own profile
+          ---
+          duration_ms: 82.166805
+          type: 'test'
+          ...
+        # Subtest: Member cannot read another profile
+        ok 2 - Member cannot read another profile
+          ---
+          duration_ms: 73.320701
+          type: 'test'
+          ...
+        # Subtest: Admin can read any profile
+        ok 3 - Admin can read any profile
+          ---
+          duration_ms: 70.631578
+          type: 'test'
+          ...
+        # Subtest: owner can update own name
+        ok 4 - owner can update own name
+          ---
+          duration_ms: 70.030123
+          type: 'test'
+          ...
+# [2026-12-06T11:29:22.280Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df086 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L42:24 for 'update' @ L42, false for 'update' @ L42
+        # Subtest: owner cannot change own role
+        ok 5 - owner cannot change own role
+          ---
+          duration_ms: 68.835633
+          type: 'test'
+          ...
+# [2026-12-06T11:29:22.345Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df088 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L42:24 for 'update' @ L42, false for 'update' @ L42
+        # Subtest: owner cannot change role together with name
+        ok 6 - owner cannot change role together with name
+          ---
+          duration_ms: 64.951215
+          type: 'test'
+          ...
+# [2026-12-06T11:29:22.420Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df08a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L42
+        # Subtest: another Member cannot update a profile
+        ok 7 - another Member cannot update a profile
+          ---
+          duration_ms: 74.656727
+          type: 'test'
+          ...
+        # Subtest: new user can create own profile as member
+        ok 8 - new user can create own profile as member
+          ---
+          duration_ms: 63.628208
+          type: 'test'
+          ...
+# [2026-12-06T11:29:22.549Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df08e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L41, evaluation error at L42:24 for 'update' @ L42, false for 'create' @ L41
+        # Subtest: new user cannot create own profile as admin
+        ok 9 - new user cannot create own profile as admin
+          ---
+          duration_ms: 65.084486
+          type: 'test'
+          ...
+# [2026-12-06T11:29:22.636Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df090 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L44
+        # Subtest: owner cannot delete own profile
+        ok 10 - owner cannot delete own profile
+          ---
+          duration_ms: 87.617808
+          type: 'test'
+          ...
+        1..10
+    ok 7 - users
+      ---
+      duration_ms: 721.633525
+      type: 'suite'
+      ...
+    # Subtest: notifications
+        # Subtest: owner can read own notification
+        ok 1 - owner can read own notification
+          ---
+          duration_ms: 61.125614
+          type: 'test'
+          ...
+        # Subtest: another Member cannot read it
+        ok 2 - another Member cannot read it
+          ---
+          duration_ms: 58.447579
+          type: 'test'
+          ...
+        # Subtest: owner can mark it read
+        ok 3 - owner can mark it read
+          ---
+          duration_ms: 62.730225
+          type: 'test'
+          ...
+# [2026-12-06T11:29:22.888Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df098 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L50:26 for 'update' @ L50, false for 'update' @ L50
+        # Subtest: owner cannot change another field
+        ok 4 - owner cannot change another field
+          ---
+          duration_ms: 68.620164
+          type: 'test'
+          ...
+        # Subtest: owner can delete own notification
+        ok 5 - owner can delete own notification
+          ---
+          duration_ms: 79.208165
+          type: 'test'
+          ...
+        # Subtest: owner can create own notification
+        ok 6 - owner can create own notification
+          ---
+          duration_ms: 70.618776
+          type: 'test'
+          ...
+# [2026-12-06T11:29:23.107Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df09e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L49:26 for 'create' @ L49, false for 'update' @ L50, false for 'create' @ L49
+        # Subtest: another Member cannot create a notification for someone else
+        ok 7 - another Member cannot create a notification for someone else
+          ---
+          duration_ms: 68.584688
+          type: 'test'
+          ...
+        # Subtest: Admin can create a notification for a Member
+        ok 8 - Admin can create a notification for a Member
+          ---
+          duration_ms: 62.275641
+          type: 'test'
+          ...
+        1..8
+    ok 8 - notifications
+      ---
+      duration_ms: 532.244633
+      type: 'suite'
+      ...
+    # Subtest: reading progress and saved books
+        # Subtest: owner can write own progress
+        ok 1 - owner can write own progress
+          ---
+          duration_ms: 67.883778
+          type: 'test'
+          ...
+        # Subtest: another Member cannot read progress
+        ok 2 - another Member cannot read progress
+          ---
+          duration_ms: 64.371577
+          type: 'test'
+          ...
+# [2026-12-06T11:29:23.362Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df0a6 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L46, false for 'update' @ L46
+        # Subtest: another Member cannot write saved books
+        ok 3 - another Member cannot write saved books
+          ---
+          duration_ms: 60.483063
+          type: 'test'
+          ...
+        # Subtest: owner can read own saved books
+        ok 4 - owner can read own saved books
+          ---
+          duration_ms: 57.922556
+          type: 'test'
+          ...
+        1..4
+    ok 9 - reading progress and saved books
+      ---
+      duration_ms: 250.94994
+      type: 'suite'
+      ...
+    # Subtest: config
+        # Subtest: Member can read config
+        ok 1 - Member can read config
+          ---
+          duration_ms: 59.147983
+          type: 'test'
+          ...
+# [2026-12-06T11:29:23.537Z]  @firebase/firestore: Firestore (13.4.0): GrpcConnection RPC 'Write' stream 0x4d1df0ac error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L105:70 for 'update' @ L105, false for 'update' @ L105
+        # Subtest: Member cannot write config
+        ok 2 - Member cannot write config
+          ---
+          duration_ms: 57.825127
+          type: 'test'
+          ...
+        # Subtest: Admin can write config
+        ok 3 - Admin can write config
+          ---
+          duration_ms: 69.261891
+          type: 'test'
+          ...
+        1..3
+    ok 10 - config
+      ---
+      duration_ms: 186.541336
+      type: 'suite'
+      ...
+    1..10
+ok 1 - firestore.rules
+  ---
+  duration_ms: 8470.414438
+  type: 'suite'
+  ...
+1..1
+# tests 82
+# suites 11
+# pass 82
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8694.788117
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

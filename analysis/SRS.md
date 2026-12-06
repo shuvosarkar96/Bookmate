@@ -4,6 +4,7 @@
 |---|---|---|---|
 | 1.0 | 2026-10 | Project team | First version |
 | 1.1 | 2026-11 | Project team | Aligned with the finished app: Free and Premium books with a subscription replace borrowing and reservation. |
+| 1.2 | 2026-12-06 | Project team | FR-65 added: a Member can cancel their own subscription. Requirements Summary recounted (FR-61 to FR-65 were missing from the counts). |
 
 ## 1. Introduction
 
@@ -180,6 +181,7 @@ Android smartphone, with internet connection for book data and AI features. Mini
 | FR-62 | The system shall let a Member who has no code tap "Request a code", which asks the owners to issue one. | Should | Team decision (redeem codes) |
 | FR-63 | The owners shall be able to issue a unique redeem code for one Member, for all Members, or for every pending request, using the seed tool. A code gives 30 days of Premium and can be redeemed for 14 days after it is issued. | Should | Team decision (redeem codes) |
 | FR-64 | The system shall allow AI help (summary, recap, explain, and questions in the chat) only for a Member with an active subscription. Without it, the system shall show a Premium message with a Subscribe button and send no AI request. | Must | Team decision (redeem codes) |
+| FR-65 | The system shall let a Member cancel their own active subscription from the Subscription screen, after a confirmation that names the date Premium would have ended. Premium books and AI help stop at once, and the Member can subscribe again with a new redeem code. The server (security rules) shall let a Member change only their own subscription, only from active to ended, and never to a later end date. | Should | Team decision (Member control, demo) |
 
 ### 3.2 Non-Functional Requirements
 
@@ -245,7 +247,8 @@ Numbers marked as **target** are goals to be verified in testing.
 - Actor: Member. Precondition: Member is logged in and has no active subscription (or wants to renew).
 - Main flow: (1) Member opens a Premium book and sees the lock card. (2) Member taps Subscribe to read. (3) System shows the Subscription screen with the plan, price, 30 days, and what it unlocks. (4) Member continues to the checkout, enters the redeem code received from the owners, and confirms the "Demo payment". (5) System creates or extends the subscription and shows the end date. (6) Member can now read Premium books.
 - Alternate flow: Subscription already active -> system shows the status and end date; subscribing again adds a new period after the current end date (FR-55). Checkout fails (no internet or service error) -> system shows an error message and nothing changes. Code not valid, already used or expired -> system shows that message and nothing changes (FR-61). Member has no code -> Member taps "Request a code" and the owners are asked to issue one (FR-62).
-- Related: FR-48 to FR-56 and FR-61 to FR-63.
+- Alternate flow (cancel, FR-65): Member has an active subscription -> Member opens Profile, taps Manage subscription, taps Cancel subscription and confirms -> system ends the subscription now, shows a confirmation, and Premium books and AI help are locked. The Member can subscribe again with a new code.
+- Related: FR-48 to FR-56 and FR-61 to FR-65.
 
 **UC-05 Get an AI book summary**
 - Actor: Member. Precondition: Member is logged in, has an active subscription (FR-64), and has internet.
@@ -286,7 +289,7 @@ Numbers marked as **target** are goals to be verified in testing.
 ## 5. Requirements Summary
 | Type | Count | Must | Should | Could |
 |---|---|---|---|---|
-| Functional (FR-01 to FR-60, 50 in use) | 50 | 18 | 21 | 11 |
+| Functional (FR-01 to FR-65, 55 in use) | 55 | 20 | 24 | 11 |
 | Non-functional (NFR-01 to NFR-14) | 14 | — | — | — |
 
 FR-11 to FR-18, FR-33, and FR-34 were removed in version 1.1 (borrowing and reservation). Their IDs are kept so that the RTM and the Test Plan stay consistent.

@@ -4,6 +4,7 @@
 |---|---|---|---|
 | 1.0 | 2026-11 | Project team | First version |
 | 1.1 | 2026-11 | Project team | Aligned with the finished app: the borrow, reserve, and return diagrams are replaced by subscribe, access check, and Admin subscription diagrams; the summary and scan diagrams are updated |
+| 1.2 | 2026-12-06 | Project team | Diagram 3.10 added: a Member cancels their own subscription (FR-65) |
 
 ## 1. Purpose
 These diagrams show how the parts of Bookmate work together for the main use cases of the SRS. They follow the System Architecture (layers and components), the Database Design (transactions and collections), and the AI Integration Design (text selection, stored summaries, error handling). They are the guide for writing the code and the test cases.
@@ -23,6 +24,7 @@ GitHub shows the diagrams automatically. If a viewer does not, paste the diagram
 | 3.7 AI book summary | UC-05 | FR-24, FR-29 |
 | 3.8 AI recommendation | UC-06 | FR-21 to FR-23 |
 | 3.9 Scan an ISBN | UC-07 | FR-19, FR-20, FR-35 |
+| 3.10 Cancel a subscription | UC-03 | FR-65 |
 
 Not drawn: login and logout, saved books, settings, notifications, and Admin add or edit book (UC-08). They are simple one-step actions on one collection, described in the Database Design.
 
@@ -301,6 +303,45 @@ sequenceDiagram
       VM-->>S: Show Book not found, offer typing the ISBN
     else Both services failed (no connection or service error)
       VM-->>S: Show an error message
+    end
+  end
+```
+
+### 3.10 Cancel a subscription (UC-03, FR-65)
+```mermaid
+sequenceDiagram
+  autonumber
+  actor M as Member
+  participant S as Profile and Subscription screens
+  participant VM as SubscriptionViewModel
+  participant SR as SubscriptionRepository
+  participant FS as Firestore
+  M->>S: Tap Manage subscription on the Profile card
+  S->>VM: Load
+  VM->>SR: Load plan and subscription
+  SR->>FS: Read config/plan and subscriptions/uid
+  FS-->>SR: Plan and active subscription
+  SR-->>VM: Plan, status active, end date
+  VM-->>S: Show the status and the Cancel subscription button (only when active)
+  M->>S: Tap Cancel subscription
+  S-->>M: Dialog says Premium stops right away, instead of on the end date
+  alt Member taps Keep Premium
+    S-->>M: Dialog closes, nothing changes
+  else Member confirms
+    S->>VM: Confirm cancel
+    VM->>SR: Cancel the subscription
+    SR->>FS: Read subscriptions/uid
+    Note over SR: New end date is the earlier of the old end date and now, status ended
+    SR->>FS: Update subscriptions/uid with status ended, endDate and updatedAt only
+    alt Rules accept (own document, active to ended, end date not later)
+      FS-->>SR: Saved
+      SR-->>VM: Success
+      VM->>SR: Reload the subscription
+      VM-->>S: Show the notice, the status Ended on the date, and the Subscribe button
+    else Rules refuse or no connection
+      FS-->>SR: Error
+      SR-->>VM: Error
+      VM-->>S: Show an error message, nothing changes
     end
   end
 ```
