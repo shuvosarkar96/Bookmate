@@ -19,4 +19,10 @@ interface SubscriptionRepository {
 
     /** Asks the owners for a redeem code. There is one open request per account. */
     suspend fun requestCode(): Result<CodeRequestResult>
+
+    /**
+     * Ends the signed-in Member's own subscription now. Premium access stops at once.
+     * The Member can subscribe again later with a new redeem code.
+     */
+    suspend fun cancelSubscription(): Result<Subscription>
 }

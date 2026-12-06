@@ -135,6 +135,26 @@ describe("firestore.rules", () => {
     });
     test("Member cannot get longer than the code period", async () => { await assertFails(redeem("m1", "CODE_OK", 60)); });
     test("Member with an active subscription can renew by code", async () => { await assertSucceeds(redeem("sub1", "CODE_SUB1", 40)); });
+    // Cancel: a Member may end their own active subscription, but never extend it.
+    const cancel = (uid, extra = {}) => updateDoc(doc(as(uid), "subscriptions/" + uid),
+      { status: "ended", endDate: Timestamp.now(), updatedAt: Timestamp.now(), ...extra });
+    test("Member can cancel own active subscription", async () => { await assertSucceeds(cancel("sub1")); });
+    test("Member cannot cancel and extend the end date at once", async () => { await assertFails(cancel("sub1", { endDate: days(60) })); });
+    test("Member cannot change other fields while cancelling", async () => { await assertFails(cancel("sub1", { startedBy: "admin" })); });
+    test("Member cannot cancel another Member subscription", async () => {
+      await assertFails(updateDoc(doc(as("m1"), "subscriptions/sub1"), { status: "ended", endDate: Timestamp.now(), updatedAt: Timestamp.now() }));
+    });
+    test("Member cannot switch a subscription back to active without a code", async () => {
+      await assertFails(updateDoc(doc(as("stat1"), "subscriptions/stat1"), { status: "active", endDate: days(30), updatedAt: Timestamp.now() }));
+    });
+    test("After cancelling, Member cannot read a premium chapter", async () => {
+      await assertSucceeds(cancel("sub1"));
+      await assertFails(getDoc(doc(as("sub1"), "books/prem1/chapters/c1")));
+    });
+    test("After cancelling, Member can subscribe again with a new code", async () => {
+      await assertSucceeds(cancel("sub1"));
+      await assertSucceeds(redeem("sub1", "CODE_SUB1", 30));
+    });
     test("Member cannot write another user's subscription", async () => {
       await assertFails(setDoc(doc(as("m1"), "subscriptions/m2"),
         { userId: "m2", startedBy: "code", status: "active", codeId: "CODE_OK", endDate: days(30) }));
