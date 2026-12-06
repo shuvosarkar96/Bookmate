@@ -299,16 +299,19 @@ private fun SubscriptionCard(
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(text = text, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = color)
-        if (status != SubscriptionStatus.ACTIVE) {
-            Spacer(modifier = Modifier.height(12.dp))
-            PrimaryButton(
-                text = stringResource(
-                    if (status == SubscriptionStatus.EXPIRED) R.string.sub_renew else R.string.sub_subscribe
-                ),
-                onClick = onSubscribe,
-                enabled = true
-            )
-        }
+        // An active Member also gets a button, so the Subscription screen (with Cancel) can be reached.
+        Spacer(modifier = Modifier.height(12.dp))
+        PrimaryButton(
+            text = stringResource(
+                when (status) {
+                    SubscriptionStatus.ACTIVE -> R.string.sub_manage
+                    SubscriptionStatus.EXPIRED -> R.string.sub_renew
+                    SubscriptionStatus.NONE -> R.string.sub_subscribe
+                }
+            ),
+            onClick = onSubscribe,
+            enabled = true
+        )
     }
 }
 
