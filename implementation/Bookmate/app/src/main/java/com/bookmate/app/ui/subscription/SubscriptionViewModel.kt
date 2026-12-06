@@ -25,6 +25,7 @@ data class SubscriptionUiState(
     val endDateText: String = "",
     val confirmCancel: Boolean = false,
     val isCancelling: Boolean = false,
+    @StringRes val noticeRes: Int? = null,
     @StringRes val errorRes: Int? = null
 )
 
@@ -65,7 +66,7 @@ class SubscriptionViewModel @Inject constructor(
     }
 
     fun onCancelClick() {
-        _uiState.update { it.copy(confirmCancel = true) }
+        _uiState.update { it.copy(confirmCancel = true, noticeRes = null) }
     }
 
     fun onDismissCancel() {
@@ -79,7 +80,7 @@ class SubscriptionViewModel @Inject constructor(
         viewModelScope.launch {
             repository.cancelSubscription()
                 .onSuccess {
-                    _uiState.update { it.copy(isCancelling = false) }
+                    _uiState.update { it.copy(isCancelling = false, noticeRes = R.string.sub_cancelled_notice) }
                     load()
                 }
                 .onFailure {

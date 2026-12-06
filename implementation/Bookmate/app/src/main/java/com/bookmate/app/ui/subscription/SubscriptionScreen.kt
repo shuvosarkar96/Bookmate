@@ -70,7 +70,7 @@ fun SubscriptionScreen(
         AlertDialog(
             onDismissRequest = viewModel::onDismissCancel,
             title = { Text(stringResource(R.string.sub_cancel_title)) },
-            text = { Text(stringResource(R.string.sub_cancel_text)) },
+            text = { Text(stringResource(R.string.sub_cancel_text, state.endDateText)) },
             confirmButton = {
                 TextButton(onClick = viewModel::onConfirmCancel) {
                     Text(
@@ -178,6 +178,14 @@ fun SubscriptionScreen(
                         onClick = onSubscribe,
                         enabled = true
                     )
+                    state.noticeRes?.let {
+                        Text(
+                            text = stringResource(it),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = DarkGreen,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                    }
                     state.errorRes?.let {
                         Text(
                             text = stringResource(it),
