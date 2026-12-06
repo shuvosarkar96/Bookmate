@@ -4,9 +4,10 @@
 |---|---|---|---|
 | 1.0 | 2026-11 | Project team | First version, 61 test cases |
 | 1.1 | 2026-11 | Project team | Aligned with SRS 1.1: loan test cases removed, TC-62 to TC-74 added for FR-48 to FR-60, automated tests added |
+| 1.2 | 2026-12-06 | Project team | TC-80 added for FR-65 (Member cancels own subscription); rules tests 75 to 82 |
 
 ## 1. Purpose and Scope
-This plan describes how the team checks that Bookmate meets the SRS. It defines test levels, environment, data, roles, rules for bugs, and one test case for every requirement (TC-01 to TC-74, as reserved in the RTM). Test cases of removed requirements stay as marked rows so that the IDs do not change.
+This plan describes how the team checks that Bookmate meets the SRS. It defines test levels, environment, data, roles, rules for bugs, and one test case for every requirement (TC-01 to TC-80, as reserved in the RTM). Test cases of removed requirements stay as marked rows so that the IDs do not change.
 
 **In scope:** all functional requirements (FR-01 to FR-60, except the 10 removed in 1.1) and non-functional requirements (NFR-01 to NFR-14) on Android.
 
@@ -170,6 +171,7 @@ Type: **U** unit, **E** emulator, **UI** UI test, **M** manual, **R** review. Pr
 | TC-77 | FR-62 | Should | As Member A tap "Request a code", then tap it again. | The first tap shows that the request was sent and creates `codeRequests/{uid}` with status pending; the second shows that a request is already waiting. | M, E |
 | TC-78 | FR-63 | Should | As an owner run `seed.py --only codes` with `--email`, with `--all-members`, and with no flag (pending requests). | A unique 12-character code per Member is printed; pending requests become done; each code expires 14 days after it is issued. | R |
 | TC-79 | FR-64 | Must | As a Member without an active subscription use AI from the Reader sheet, from the Book Detail summary, and from the AI tab. | A Premium message with a Subscribe button is shown and no AI request is sent; after subscribing the AI answers. | M, U |
+| TC-80 | FR-65 | Should | As Member A (active Premium) open Profile, tap Manage subscription, tap Cancel subscription, then Keep Premium; cancel again and confirm; then open a Premium book and the AI tab; then redeem a new code. As another Member try to change Member A's subscription (rules tests). | Keep Premium changes nothing; after the confirm a notice is shown, the status reads "Ended on <today>", Premium books and AI help are locked; a new code starts Premium again; the rules refuse a cancel of another account, a later end date, other fields, and a switch back to active without a code. | M, U, E |
 
 ### 9.2 Non-Functional
 
@@ -195,9 +197,9 @@ Type: **U** unit, **E** emulator, **UI** UI test, **M** manual, **R** review. Pr
 | Suite | Count | Location and command | Covers |
 |---|---|---|---|
 | Unit tests | 224 | `implementation\Bookmate`, Gradle unit tests (see README for the Java setup) | App logic: use cases, ViewModels, AI helper classes |
-| Rules tests | 75 | `implementation\firebase`, `npm test` | Firestore security rules: Premium text lock, subscription writes, redeem codes, code requests, roles, user data |
+| Rules tests | 82 | `implementation\firebase`, `npm test` | Firestore security rules: Premium text lock, subscription writes, redeem codes, code requests, roles, user data |
 
-These suites support TC-54, TC-64, TC-67, TC-68, TC-72, TC-74, TC-75, TC-76, and TC-79. Both run without real data.
+These suites support TC-54, TC-64, TC-67, TC-68, TC-72, TC-74, TC-75, TC-76, TC-79, and TC-80. Both run without real data.
 
 ## 10. Reporting
 - Each result (Pass or Fail) is written in the **Result** column of the RTM, and the code reference in the **Code** column.

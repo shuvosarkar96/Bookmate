@@ -4,6 +4,7 @@
 |---|---|---|---|
 | 1.0 | 2026-11 | Project team | First version |
 | 1.1 | 2026-11 | Project team | Aligned with the finished app: loans and reservations removed; subscriptions, plan, access type, and the deployed security rules added |
+| 1.2 | 2026-12-06 | Project team | Member cancel (FR-65): new subscriptions update rule and data flow row |
 
 ## 1. Purpose
 This document defines how Bookmate stores data in Cloud Firestore (see System Architecture, AD-03): collections, fields, relationships, rules, indexes, and the plan for loading book data. It covers all entities of SRS section 3.4.
@@ -150,6 +151,7 @@ AI chat messages are **not stored**. They exist only while the chat screen is op
 |---|---|
 | Check access (FR-48, FR-50, FR-54) | A book is readable when `accessType` is `free`, or the Member has an active subscription (see 4.5), or the Member is an Admin. The app uses this test to show Read or Subscribe; the security rules apply the same test to the text. |
 | Subscribe or renew (FR-52, FR-53, FR-55, FR-61) | The Member enters a redeem code in the checkout. The app reads `redeemCodes/{code}` (readable only by the account it was issued for), then in one batched write marks the code `used` (`usedBy`, `usedAt`) and writes `subscriptions/{uid}` with status `active`, `startedBy` `code` and `codeId`. If the subscription is still active, the new period is added after the current `endDate`; otherwise it starts now. |
+| Cancel (FR-65), by the Member | The Member updates only their own `subscriptions/{uid}`: `status` from `active` to `ended`, `endDate` set to now (never later than before), and `updatedAt`. No other field may change. The Member can redeem a new code afterwards. |
 | Activate, extend, or end (FR-60), by Admin | The Admin writes the Member's `subscriptions/{uid}` (`startedBy` `admin`). Ending sets `status` to `ended`. |
 | Request a code (FR-62) | The Member creates `codeRequests/{uid}` with status `pending`. If a pending request exists, the app shows that it is already waiting; after `done`, the Member can set it to `pending` again. |
 | Issue a code (FR-63), by the owners | The seed tool (`seed.py --only codes`) creates `redeemCodes/{code}` for one account, for all Members, or for every pending request, and sets those requests to `done`. The owners send the code to the Member. |
@@ -242,6 +244,12 @@ service cloud.firestore {
         && request.resource.data.startedBy == 'code'
         && request.resource.data.status == 'active'
         && redeemOk(uid, request.resource.data);
+      // Cancel: a Member may end their own active subscription. The end date can only get earlier.
+      allow update: if isOwner(uid)
+        && resource.data.status == 'active'
+        && request.resource.data.status == 'ended'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'endDate', 'updatedAt'])
+        && request.resource.data.endDate <= resource.data.endDate;
     }
     // The code is the document id. A Member can read only a code bound to their own account.
     match /redeemCodes/{code} {
@@ -315,7 +323,7 @@ The repository has no `firestore.indexes.json`, so no composite indexes are defi
 | FR-46 | Settings are stored on the device (DataStore), not in Firestore |
 | FR-47, FR-57 | `notifications`, `subscriptions` |
 | FR-48 to FR-51 | `books.accessType`, `subscriptions`, `chapters`, `extras` (security rules) |
-| FR-52 to FR-56 | `subscriptions`, `config/plan` |
+| FR-52 to FR-56, FR-65 | `subscriptions`, `config/plan` |
 | FR-58 | `config/plan` |
 | FR-59, FR-60 | `subscriptions`, `users` |
 | NFR-07, NFR-08 | Security rules, no storage of AI chat |

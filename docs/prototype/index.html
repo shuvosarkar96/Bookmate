@@ -94,6 +94,7 @@ input.txt:focus{border-color:var(--green)}
     <li>Type the sample code <code>DEMO-2345-ABCD</code> and confirm: Premium becomes active.</li>
     <li>Read Emma, tap <b>AI help</b>, choose an action. Before step 5 the AI shows the Premium message.</li>
     <li>In the AI tab ask "How many characters are in this book?" to see the safety answer.</li>
+    <li>Open <b>Profile</b>, tap <b>Manage subscription</b>, then <b>Cancel subscription</b> and confirm. The status says "Ended on" today and Emma is locked again. Subscribe again with the same sample code.</li>
   </ol>
   <button onclick="resetDemo()">Reset demo</button>
   <p class="note">Real app: codes are issued by the project owners (one per account, single use). The sample code only works in this prototype. Sample user "Alex Reader". Book texts are public domain (Project Gutenberg).</p>
@@ -127,8 +128,9 @@ function answer(q){
 }
 const SAMPLE_CODE = 'DEMO2345ABCD';
 let S;
-function fresh(){ return {screen:'login',stack:[],tab:'home',book:null,sub:false,end:null,code:'',msg:'',err:'',reqSent:false,filter:'All',q:'',chat:[],aiTab:'chat',ctx:null,sheet:false,lock:false,tsize:17}; }
+function fresh(){ return {screen:'login',stack:[],tab:'home',book:null,sub:false,end:null,code:'',msg:'',err:'',reqSent:false,filter:'All',q:'',chat:[],aiTab:'chat',ctx:null,sheet:false,lock:false,tsize:17,endedOn:null,cancel:false,note:''}; }
 function resetDemo(){ S = fresh(); render(); }
+function statusText(){ return S.sub ? 'Premium active until '+fmt(S.end) : S.endedOn ? 'Ended on '+fmt(S.endedOn) : 'You are not subscribed'; }
 function fmt(d){ return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function go(screen, push=true){ if(push) S.stack.push(S.screen); S.screen = screen; S.err=''; S.msg=''; render(); }
@@ -208,12 +210,13 @@ V.mybooks = () => ({nav:true, html:`<div class="title34" style="font-size:30px">
   <h3 style="margin:14px 4px 8px;color:var(--dark)">Saved</h3>${bookRow(byId('alice'))}`});
 V.profile = () => ({nav:true, html:`<div class="title34" style="font-size:30px">Profile</div>
   <div class="card"><div class="bt">Alex Reader</div><div class="ba">alex@example.com</div></div>
-  <div class="card" data-act="go:subscription" style="cursor:pointer"><div class="small">Your status</div><div class="bt" style="margin-top:4px">${S.sub?'Premium active until '+fmt(S.end):'You are not subscribed'}</div></div>
+  <div class="card"><div class="small">Subscription</div><div class="bt" style="margin-top:4px">${statusText()}</div><button class="btn p" data-act="go:subscription">${S.sub?'Manage subscription':(S.endedOn?'Renew':'Subscribe')}</button></div>
   <button class="btn s" data-act="logout">Log out</button>`});
-V.subscription = () => ({nav:false, fixed:`<button class="btn p" data-act="go:checkout">${S.sub?'Renew':'Subscribe'}</button>`, html:`${head('Subscription')}
+V.subscription = () => ({nav:false, fixed:`<button class="btn p" data-act="go:checkout">${S.sub?'Renew':'Subscribe'}</button>${S.sub?'<button class="btn s" data-act="cancelAsk" style="background:transparent;color:#B3261E;font-weight:700">Cancel subscription</button>':''}`, html:`${head('Subscription')}
   <div class="card"><div style="font-size:20px;font-weight:700;color:var(--dark)">Bookmate Premium</div><div style="font-size:18px;font-weight:700;margin-top:10px">$4.99 / month (sample)</div><div class="small" style="margin-top:2px">30 days</div>
    <div style="margin-top:14px"><div style="margin-bottom:8px"><span class="tick">✓</span>Read all Premium books</div><div><span class="tick">✓</span>AI help in the Reader</div></div></div>
-  <div class="card"><div class="small">Your status</div><div class="bt" style="margin-top:4px">${S.sub?'Premium active until '+fmt(S.end):'You are not subscribed'}</div></div>`});
+  <div class="card"><div class="small">Your status</div><div class="bt" style="margin-top:4px">${statusText()}</div></div>
+  ${S.note?`<div class="small" style="color:var(--dark);margin:8px 4px">${S.note}</div>`:''}`});
 V.checkout = () => {
   const end=new Date(Date.now()+30*864e5);
   return {nav:false, fixed:`<button class="btn p" data-act="confirm">Confirm</button><button class="btn s" data-act="back">Cancel</button>`, html:`${head('Checkout')}
@@ -230,6 +233,7 @@ function render(){
   el.innerHTML=`<div class="ptag">PROTOTYPE</div><div class="status"><span>9:41</span><span>▮▮▮</span></div><div class="body ${v.nav?'':'nonav'}" id="body">${v.html}</div>${v.fixed?`<div class="fixed">${v.fixed}</div>`:''}${v.above||''}${v.nav?navBar():''}
   ${S.sheet?`<div class="overlay" data-act="closeSheet" style="align-items:flex-end;padding:0"><div class="sheet"><div style="font-size:18px;font-weight:700;margin-bottom:12px">AI help</div>
    <button class="btn s" data-act="sheet:Summary" style="margin-top:6px">Summarize this chapter</button><button class="btn s" data-act="sheet:Recap" style="margin-top:6px">Recap so far</button><button class="btn s" data-act="sheet:Explain" style="margin-top:6px">Explain this part</button></div></div>`:''}
+  ${S.cancel?`<div class="overlay" data-act="cancelNo"><div class="dlg"><h3>Cancel your subscription?</h3><p>Premium books and AI help stop right away, instead of on ${fmt(S.end)}. You can subscribe again later with a new redeem code.</p><div class="b"><span data-act="cancelNo">Keep Premium</span><span data-act="cancelYes" style="color:#B3261E">Cancel subscription</span></div></div></div>`:''}
   ${S.lock?`<div class="overlay" data-act="closeLock"><div class="dlg"><h3>AI help is a Premium feature</h3><p>Subscribe with a redeem code to get summaries, recaps, explanations and answers. If you are already subscribed, check your connection and try again.</p><div class="b"><span data-act="lockSub">Subscribe</span></div></div></div>`:''}`;
   const q=document.getElementById('q'); if(q){ q.oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(p,p);}; }
   const c=document.getElementById('code'); if(c){ c.oninput=e=>{S.code=e.target.value.toUpperCase();}; }
@@ -270,6 +274,9 @@ function act(a){
     case 'askq': { const i=document.getElementById('qin'); const t=(i&&i.value||'').trim(); if(!t) return; ask('Question', t); break; }
     case 'closeLock': S.lock=false; render(); break;
     case 'lockSub': S.lock=false; S.stack=['ai']; S.screen='subscription'; render(); break;
+    case 'cancelAsk': S.note=''; S.cancel=true; render(); break;
+    case 'cancelNo': S.cancel=false; render(); break;
+    case 'cancelYes': S.cancel=false; S.sub=false; S.endedOn=new Date(); S.note='Subscription cancelled. You can subscribe again with a new redeem code.'; render(); break;
     case 'request': S.err=''; S.msg = S.reqSent ? 'A request is already waiting for the Bookmate team.' : 'Request sent. The Bookmate team will send you a code.'; S.reqSent=true; render(); break;
     case 'confirm': {
       const code=(S.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -277,14 +284,14 @@ function act(a){
       if(!code){ S.err='Enter your redeem code.'; }
       else if(code===SAMPLE_CODE){
         const now=new Date(); const base=(S.sub&&S.end>now)?S.end:now;
-        S.end=new Date(base.getTime()+30*864e5); S.sub=true; S.code=''; S.err='';
+        S.end=new Date(base.getTime()+30*864e5); S.sub=true; S.endedOn=null; S.note=''; S.code=''; S.err='';
         S.screen='subscription'; S.stack=[S.tab==='ai'?'ai':'detail']; render(); return;
       } else { S.err='This code is not valid for your account.'; }
       render(); break;
     }
   }
 }
-document.addEventListener('click', e=>{ const t=e.target.closest('[data-act]'); if(!t) return; const a=t.dataset.act; if((a==='closeLock'||a==='closeSheet') && e.target!==t) return; act(a); });
+document.addEventListener('click', e=>{ const t=e.target.closest('[data-act]'); if(!t) return; const a=t.dataset.act; if((a==='closeLock'||a==='closeSheet'||a==='cancelNo') && e.target!==t) return; act(a); });
 function fit(){ const z=Math.min(1,(window.innerHeight-24)/790,(window.innerWidth-8)/390); document.querySelector('.phone').style.zoom=z; const w=document.getElementById('wrap'); w.style.width=(380*z)+'px'; w.style.height=(780*z)+'px'; }
 window.addEventListener('resize',fit);
 resetDemo(); fit();

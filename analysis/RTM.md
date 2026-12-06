@@ -6,6 +6,7 @@
 | 1.1 | 2026-11 | Project team | Aligned with SRS 1.1: loans and reservations removed, FR-48 to FR-60 added (Free/Premium, subscription), test case IDs TC-62 to TC-74 reserved |
 | 1.2 | 2026-12 | Project team | Code and Result columns filled from the v1.1 source files and the automated test runs (224 unit tests, 75 rules tests); manual test cases not run yet |
 | 1.3 | 2026-12-06 | Project team | Manual smoke test recorded: 10 test cases passed (TC-02, TC-24, TC-28, TC-31, TC-62, TC-63, TC-67, TC-68, TC-75, TC-79), tested by MD NAFIS SADIK on Samsung Z fold 7 |
+| 1.4 | 2026-12-06 | Project team | FR-65 added (Member cancels own subscription) with TC-80; counts updated (55 FR in use, 82 rules tests) |
 
 ## 1. Purpose
 This matrix links every requirement in the SRS to its source, use case, design screen, test case, code, and test result. It shows that nothing in the SRS is forgotten and nothing is built without a reason. It is updated in each phase.
@@ -85,6 +86,7 @@ This matrix links every requirement in the SRS to its source, use case, design s
 | FR-62 | Request a code from the checkout | Should | Team decision | UC-03 | New screen (no SCR id) | TC-77 | CheckoutViewModel, FirestoreSubscriptionRepository, firestore.rules | Auto pass: rules tests; manual not run |
 | FR-63 | Owners issue codes with the seed tool | Should | Team decision | - | - | TC-78 | seed.py | Not run (owner run) |
 | FR-64 | AI help only with an active subscription | Must | Team decision | UC-10 | SCR-07, SCR-09 | TC-79 | AiChatViewModel, AccessRules | Auto pass: AiAccessRulesTest; manual Pass (TC-79, 2026-12-06, MD NAFIS SADIK, Samsung Z fold 7) |
+| FR-65 | Member cancels own subscription (confirm dialog, Premium and AI stop at once, subscribe again with a new code) | Should | Team decision | UC-03 | New screen (no SCR id) | TC-80 | SubscriptionViewModel, SubscriptionScreen, ProfileScreen, FirestoreSubscriptionRepository, SubscriptionActions, firestore.rules | Auto pass: SubscriptionActionsTest (end logic), rules tests (7 cancel tests); manual not run |
 
 ## 4. Non-Functional Requirements
 
@@ -111,7 +113,7 @@ This matrix links every requirement in the SRS to its source, use case, design s
 |---|---|
 | UC-01 | FR-01, FR-02, FR-03, FR-04, FR-05, FR-43 |
 | UC-02 | FR-06, FR-07, FR-08, FR-09, FR-10 |
-| UC-03 | FR-48 to FR-56 |
+| UC-03 | FR-48 to FR-56, FR-65 |
 | UC-04 | (removed in 1.1) |
 | UC-05 | FR-24 to FR-30 |
 | UC-06 | FR-21, FR-22, FR-23, FR-28, FR-30 |
@@ -134,14 +136,14 @@ FR-42, FR-44, FR-45, FR-46, FR-47, and FR-57 have no use case yet (see section 2
 | R-09 Poor book data | FR-10, FR-35 |
 | R-10 Chapter splitting | FR-25, FR-37, FR-40 |
 | R-12 Needs internet | FR-30, NFR-04, NFR-13 |
-| R-16 Late testing | NFR-14, test case IDs TC-01 to TC-79 |
+| R-16 Late testing | NFR-14, test case IDs TC-01 to TC-80 |
 
 ## 7. Status Summary
 
 | Item | Count |
 |---|---|
-| Functional requirements | 54 in use (Must 20, Should 23, Could 11); 10 removed in 1.1; FR-61 to FR-64 were added after the v1.0 check |
+| Functional requirements | 55 in use (Must 20, Should 24, Could 11); 10 removed in 1.1; FR-61 to FR-65 were added after the v1.0 check |
 | Non-functional requirements | 14 |
 | Screen coverage | Counted for version 1.0 (47 requirements) and not recounted in 1.1. The new screens (Subscription, Checkout, Plan price, Subscribers, Notifications) have no SCR id yet. |
 | Requirements with code | Filled in version 1.2 from the v1.1 source files; FR-04, NFR-08, NFR-10 and NFR-11 have no file named yet and show "-" |
-| Requirements tested | Automated results filled in (224 unit tests and 75 rules tests pass on v1.1). Manual smoke test: 10 cases passed on 2026-12-06 by MD NAFIS SADIK (TC-02, TC-24, TC-28, TC-31, TC-62, TC-63, TC-67, TC-68, TC-75, TC-79); all other manual and review cases show "Not run" until they are run and recorded here |
+| Requirements tested | Automated results filled in (224 unit tests pass; 82 rules tests pass, 75 from v1.1 plus 7 for FR-65). Manual smoke test: 10 cases passed on 2026-12-06 by MD NAFIS SADIK (TC-02, TC-24, TC-28, TC-31, TC-62, TC-63, TC-67, TC-68, TC-75, TC-79); all other manual and review cases show "Not run" until they are run and recorded here |
