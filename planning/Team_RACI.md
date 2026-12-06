@@ -1,6 +1,6 @@
 # Bookmate Team RACI and Expertise
 
-Team: Sarkar Shuvo, Karmaker Sudipta, Sadik Md Nafis. State: after release tag v1.0.
+Team: Sarkar Shuvo, Karmaker Sudipta, Sadik Md Nafis. State: after release tag v1.1.
 
 ## 1. How to read the table
 - **R** = Responsible (does the work). **A** = Accountable (owns the result; one owner per row). **C** = Consulted. **I** = Informed.
@@ -19,8 +19,8 @@ Team: Sarkar Shuvo, Karmaker Sudipta, Sadik Md Nafis. State: after release tag v
 | 7 | Seed tool and demo data (9 full-text books, 4 accounts) | I | A/R | C |
 | 8 | Android features | A/R | R | I |
 | 9 | AI integration (AiService) | A/R | C | I |
-| 10 | Unit tests (216 at the v1.0 check) | A/R | R | C |
-| 11 | Firestore rules tests (55 at the v1.0 check) | I | A/R | C |
+| 10 | Unit tests (224 at v1.1) | A/R | R | C |
+| 11 | Firestore rules tests (75 at v1.1) | I | A/R | C |
 | 12 | Test Plan, manual tests, bug reports | C | C | A/R |
 | 13 | Bug fixing | A/R | R | C |
 | 14 | Pull request review and merge (1 approval needed) | A/R | R | R |
@@ -30,9 +30,9 @@ Team: Sarkar Shuvo, Karmaker Sudipta, Sadik Md Nafis. State: after release tag v
 
 ## 3. Who does what (from the project records)
 - **Sarkar Shuvo (lead, Android, AI):** project lead and repository owner. Android app, AI integration through AiService, unit tests for logic and AI parts, fixes critical bugs, approves the release. Source: README, Staffing Plan, Test Plan.
-- **Karmaker Sudipta (backend and data):** Firestore data model and security rules, 55 rules tests, seed tool and test data, Premium and subscription rules, co-develops app features, keeps documents aligned with the code. Source: Staffing Plan, Test Plan, pull requests.
+- **Karmaker Sudipta (backend and data):** Firestore data model and security rules, 75 rules tests, seed tool and test data, Premium and subscription rules, co-develops app features, keeps documents aligned with the code. Source: Staffing Plan, Test Plan, pull requests.
 - **Sadik Md Nafis (QA and documents):** owns the Test Plan, runs manual and system tests, writes bug reports, updates RTM results, checks format and consistency of documents. Source: Staffing Plan, Test Plan, Project Standards.
 
 ## 4. Notes
 - The owner (A) in rows 1, 2, 4, 6, 9 and 15 is an assumption from the roles above. The team should confirm it.
-- Numbers of automated tests (216 unit, 55 rules) are from the final clean-clone check.
+- Numbers of automated tests (224 unit, 75 rules) are from the v1.1 clean-clone check (see evidence/).
