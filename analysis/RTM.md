@@ -5,6 +5,7 @@
 | 1.0 | 2026-11 | Project team | First version: requirements, use cases, design, test case IDs |
 | 1.1 | 2026-11 | Project team | Aligned with SRS 1.1: loans and reservations removed, FR-48 to FR-60 added (Free/Premium, subscription), test case IDs TC-62 to TC-74 reserved |
 | 1.2 | 2026-12 | Project team | Code and Result columns filled from the v1.1 source files and the automated test runs (224 unit tests, 75 rules tests); manual test cases not run yet |
+| 1.3 | 2026-12-06 | Project team | Manual smoke test recorded: 10 test cases passed (TC-02, TC-24, TC-28, TC-31, TC-62, TC-63, TC-67, TC-68, TC-75, TC-79), tested by MD NAFIS SADIK on Samsung Z fold 7 |
 
 ## 1. Purpose
 This matrix links every requirement in the SRS to its source, use case, design screen, test case, code, and test result. It shows that nothing in the SRS is forgotten and nothing is built without a reason. It is updated in each phase.
@@ -21,7 +22,7 @@ This matrix links every requirement in the SRS to its source, use case, design s
 | ID | Requirement | Priority | Source | Use case | Design | Test case | Code | Result |
 |---|---|---|---|---|---|---|---|---|
 | FR-01 | Register as a Member | Must | SR-1 | UC-01 | SCR-02 | TC-01 | RegisterScreen, RegisterViewModel, FirebaseAuthRepository, Validators | Not run (manual) |
-| FR-02 | Log in and log out | Must | SR-1 | UC-01 | SCR-01, SCR-13 | TC-02 | LoginScreen, LoginViewModel, FirebaseAuthRepository | Not run (manual) |
+| FR-02 | Log in and log out | Must | SR-1 | UC-01 | SCR-01, SCR-13 | TC-02 | LoginScreen, LoginViewModel, FirebaseAuthRepository | Pass (manual TC-02, 2026-12-06, MD NAFIS SADIK, Samsung Z fold 7) |
 | FR-03 | View and edit profile | Should | SR-1 | UC-01 | SCR-11; edit screen pending | TC-03 | ProfileScreen, EditProfileScreen, EditProfileViewModel | Not run (manual) |
 | FR-04 | Reset forgotten password | Could | SR-1 | UC-01 | Pending | TC-04 | - | Not run (manual) |
 | FR-05 | Show screens by role (Member or Admin) | Must | SR-1 | UC-01 | SCR-01, SCR-15 | TC-05 | BookmateApp, Routes, AppUser | Not run (manual) |
@@ -43,14 +44,14 @@ This matrix links every requirement in the SRS to its source, use case, design s
 | FR-21 | Recommend from genres and history | Should | SR-6 | UC-06 | SCR-04; Recommend tab pending | TC-21 | RuleBasedRecommender, Recommendations, RecommendViewModel, GetRecommendations | Auto pass: RuleBasedRecommenderTest, RecommenderTest; manual not run |
 | FR-22 | Recommend from natural-language request | Should | SR-6 | UC-06 | Pending | TC-22 | Recommender, RecommendationParser, PromptBuilder | Auto pass: RecommenderTest, RecommendationParserTest; manual not run |
 | FR-23 | Reason for each recommendation, link to detail | Could | SR-6 | UC-06 | Pending | TC-23 | RecommendTab, Recommendation, RecommendationParser | Auto pass: RecommendationParserTest; manual not run |
-| FR-24 | AI summary of a whole book | Must | SR-7 | UC-05 | SCR-06, SCR-09 | TC-24 | GetBookSummary, ChunkSummarizer, PromptBuilder | Auto pass: ChunkSummarizerTest, PromptBuilderTest, UseCasesTest; manual not run |
+| FR-24 | AI summary of a whole book | Must | SR-7 | UC-05 | SCR-06, SCR-09 | TC-24 | GetBookSummary, ChunkSummarizer, PromptBuilder | Auto pass: ChunkSummarizerTest, PromptBuilderTest, UseCasesTest; manual Pass (TC-24, 2026-12-06, MD NAFIS SADIK, Samsung Z fold 7) |
 | FR-25 | AI summary of a chapter | Should | SR-7 | UC-05 | SCR-09; picker pending | TC-25 | GetChapterSummary, TextSelector | Auto pass: TextSelectorTest, UseCasesTest; manual not run |
 | FR-26 | AI summary of a page range | Could | SR-7 | UC-05 | Pending | TC-26 | VirtualPages, TextSelector | Auto pass: VirtualPagesTest, TextSelectorTest; manual not run |
 | FR-27 | Follow-up questions in a chat | Should | SR-7 | UC-05 | SCR-09 | TC-27 | AskAboutBook, AiChatSession, AiChatViewModel | Auto pass: AiChatSessionTest, ChatContextTest, ChatContextPickTest; manual not run |
-| FR-28 | Show AI accuracy notice | Must | SR-6, SR-7 | UC-05, UC-06, UC-10 | SCR-08, SCR-09 | TC-28 | AiAnswerCard, AiAnswerController, AiMessages | Auto pass: AiAnswerControllerTest, AiOutputTest; manual not run |
+| FR-28 | Show AI accuracy notice | Must | SR-6, SR-7 | UC-05, UC-06, UC-10 | SCR-08, SCR-09 | TC-28 | AiAnswerCard, AiAnswerController, AiMessages | Auto pass: AiAnswerControllerTest, AiOutputTest; manual Pass (TC-28, 2026-12-06, MD NAFIS SADIK, Samsung Z fold 7) |
 | FR-29 | Chapter or page summaries only with full text; else description-based | Must | SR-7 | UC-05 | Pending | TC-29 | GetDescriptionSummary, PromptBuilder | Auto pass: UseCasesTest, PromptBuilderTest; manual not run |
 | FR-30 | Loading state and AI error message | Must | SR-6, SR-7 | UC-05, UC-06, UC-10 | Pending | TC-30 | AiErrorMapper, AiAnswerController, AiError | Auto pass: AiErrorMapperTest, AiAnswerControllerTest, DefaultAiRepositoryTest; manual not run |
-| FR-31 | Admin adds a book | Must | SR-8 | UC-08 | SCR-15 | TC-31 | AddBookScreen, AddBookViewModel, BookForm, FirestoreAdminRepository | Auto pass: BookFormTest; manual not run |
+| FR-31 | Admin adds a book | Must | SR-8 | UC-08 | SCR-15 | TC-31 | AddBookScreen, AddBookViewModel, BookForm, FirestoreAdminRepository | Auto pass: BookFormTest; manual Pass (TC-31, 2026-12-06, MD NAFIS SADIK, Samsung Z fold 7) |
 | FR-32 | Admin edits or removes a book | Must | SR-8 | UC-08 | Pending | TC-32 | ManageBooksScreen, ManageBooksViewModel, FirestoreAdminRepository | Not run (manual) |
 | FR-33 | Removed in 1.1: Admin records a return | - | - | - | - | TC-33 (removed) | - | - |
 | FR-34 | Removed in 1.1: Admin views loans and reservations (replaced by FR-59) | - | - | - | - | TC-34 (removed) | - | - |
@@ -67,23 +68,23 @@ This matrix links every requirement in the SRS to its source, use case, design s
 | FR-45 | Mark finished and show Finished list | Could | Change 1.1 | - | SCR-12 | TC-45 | MyBooksBuilder, MyBooksScreen | Auto pass: MyBooksBuilderTest, MyBooksTabRequestTest; manual not run |
 | FR-46 | Settings screen | Should | SR-1 | - | SCR-13 | TC-46 | SettingsScreen, SettingsViewModel, TextSizes, AiInfoScreen | Auto pass: TextSizesTest; manual not run |
 | FR-47 | Notifications screen | Could | Change 1.1 | - | New screen (no SCR id) | TC-47 | NotificationsScreen, NotificationsViewModel, NotificationRules | Auto pass: NotificationRulesTest; manual not run |
-| FR-48 | Show whether the Member can read the book | Must | Change 1.1 | UC-03 | SCR-06 | TC-62 | AccessRules, AccessChip, BookDetailViewModel | Auto pass: AccessRulesTest; manual not run |
-| FR-49 | Free books readable by any Member (AI help needs a subscription, FR-64) | Must | Change 1.1 | UC-10 | SCR-06, SCR-07 | TC-63 | AccessRules, ReaderViewModel | Auto pass: AccessRulesTest, AiAccessRulesTest; manual not run |
+| FR-48 | Show whether the Member can read the book | Must | Change 1.1 | UC-03 | SCR-06 | TC-62 | AccessRules, AccessChip, BookDetailViewModel | Auto pass: AccessRulesTest; manual Pass (TC-62, 2026-12-06, MD NAFIS SADIK, Samsung Z fold 7) |
+| FR-49 | Free books readable by any Member (AI help needs a subscription, FR-64) | Must | Change 1.1 | UC-10 | SCR-06, SCR-07 | TC-63 | AccessRules, ReaderViewModel | Auto pass: AccessRulesTest, AiAccessRulesTest; manual Pass (TC-63, 2026-12-06, MD NAFIS SADIK, Samsung Z fold 7) |
 | FR-50 | Premium lock card and Subscribe button; text refused by security rules | Must | Change 1.1 | UC-03 | SCR-06 | TC-64 | BookDetailScreen, AccessRules, firestore.rules | Auto pass: AccessRulesTest, rules tests; manual not run |
 | FR-51 | Locked Premium book shows book information only (AI summary needs a subscription, FR-64) | Should | Change 1.1 | UC-05 | SCR-06, SCR-09 | TC-65 | BookDetailViewModel, AiChatViewModel, AccessRules | Auto pass: AiAccessRulesTest; manual not run |
 | FR-52 | Subscription screen | Must | Change 1.1 | UC-03 | New screen (no SCR id) | TC-66 | SubscriptionScreen, SubscriptionViewModel, Plan | Not run (manual) |
-| FR-53 | Simulated checkout (Demo payment) | Must | Change 1.1 | UC-03 | New screen (no SCR id) | TC-67 | CheckoutScreen, CheckoutViewModel, FirestoreSubscriptionRepository | Auto pass: RedeemCodeTest, SubscriptionActionsTest, rules tests; manual not run |
-| FR-54 | Premium books lock again after the end date | Must | Change 1.1 | UC-03 | SCR-06, SCR-07 | TC-68 | SubscriptionRules, AccessRules | Auto pass: SubscriptionRulesTest, AccessRulesTest, rules tests; manual not run |
+| FR-53 | Simulated checkout (Demo payment) | Must | Change 1.1 | UC-03 | New screen (no SCR id) | TC-67 | CheckoutScreen, CheckoutViewModel, FirestoreSubscriptionRepository | Auto pass: RedeemCodeTest, SubscriptionActionsTest, rules tests; manual Pass (TC-67, 2026-12-06, MD NAFIS SADIK, Samsung Z fold 7) |
+| FR-54 | Premium books lock again after the end date | Must | Change 1.1 | UC-03 | SCR-06, SCR-07 | TC-68 | SubscriptionRules, AccessRules | Auto pass: SubscriptionRulesTest, AccessRulesTest, rules tests; manual Pass (TC-68, 2026-12-06, MD NAFIS SADIK, Samsung Z fold 7) |
 | FR-55 | Renew by subscribing again | Should | Change 1.1 | UC-03 | New screen (no SCR id) | TC-69 | SubscriptionActions, SubscriptionRules | Auto pass: SubscriptionActionsTest, SubscriptionRulesTest; manual not run |
 | FR-56 | Subscription status on Profile | Should | Change 1.1 | - | SCR-11 | TC-70 | ProfileScreen, ProfileViewModel, SubscriptionRules | Auto pass: SubscriptionRulesTest; manual not run |
 | FR-57 | Remind before the subscription ends | Could | Change 1.1 | - | New screen (no SCR id) | TC-71 | NotificationRules, FirestoreNotificationRepository | Auto pass: NotificationRulesTest; manual not run |
 | FR-58 | Admin sets the plan price | Should | SR-8 | UC-09 | New screen (no SCR id) | TC-72 | PlanPriceScreen, PlanPriceViewModel, PlanPrice | Auto pass: PlanPriceTest, rules tests; manual not run |
 | FR-59 | Admin lists Members with subscription status | Should | SR-8 | UC-09 | New screen (no SCR id) | TC-73 | SubscribersScreen, SubscribersViewModel, MemberSearch | Auto pass: MemberSearchTest; manual not run |
 | FR-60 | Admin activates, extends, or ends a subscription | Should | SR-8 | UC-09 | New screen (no SCR id) | TC-74 | SubscriptionActions, SubscribersViewModel, FirestoreAdminRepository | Auto pass: SubscriptionActionsTest, rules tests; manual not run |
-| FR-61 | Redeem a code to start or extend Premium; rules refuse a write without a valid code | Must | Team decision | UC-03 | New screen (no SCR id) | TC-75, TC-76 | RedeemCode, RedeemModels, CheckoutViewModel, firestore.rules | Auto pass: RedeemCodeTest, rules tests; manual not run |
+| FR-61 | Redeem a code to start or extend Premium; rules refuse a write without a valid code | Must | Team decision | UC-03 | New screen (no SCR id) | TC-75, TC-76 | RedeemCode, RedeemModels, CheckoutViewModel, firestore.rules | Auto pass: RedeemCodeTest, rules tests; manual Pass (TC-75, 2026-12-06, MD NAFIS SADIK, Samsung Z fold 7) |
 | FR-62 | Request a code from the checkout | Should | Team decision | UC-03 | New screen (no SCR id) | TC-77 | CheckoutViewModel, FirestoreSubscriptionRepository, firestore.rules | Auto pass: rules tests; manual not run |
 | FR-63 | Owners issue codes with the seed tool | Should | Team decision | - | - | TC-78 | seed.py | Not run (owner run) |
-| FR-64 | AI help only with an active subscription | Must | Team decision | UC-10 | SCR-07, SCR-09 | TC-79 | AiChatViewModel, AccessRules | Auto pass: AiAccessRulesTest; manual not run |
+| FR-64 | AI help only with an active subscription | Must | Team decision | UC-10 | SCR-07, SCR-09 | TC-79 | AiChatViewModel, AccessRules | Auto pass: AiAccessRulesTest; manual Pass (TC-79, 2026-12-06, MD NAFIS SADIK, Samsung Z fold 7) |
 
 ## 4. Non-Functional Requirements
 
@@ -143,4 +144,4 @@ FR-42, FR-44, FR-45, FR-46, FR-47, and FR-57 have no use case yet (see section 2
 | Non-functional requirements | 14 |
 | Screen coverage | Counted for version 1.0 (47 requirements) and not recounted in 1.1. The new screens (Subscription, Checkout, Plan price, Subscribers, Notifications) have no SCR id yet. |
 | Requirements with code | Filled in version 1.2 from the v1.1 source files; FR-04, NFR-08, NFR-10 and NFR-11 have no file named yet and show "-" |
-| Requirements tested | Automated results filled in (224 unit tests and 75 rules tests pass on v1.1). Manual and review cases show "Not run" until they are run and recorded here |
+| Requirements tested | Automated results filled in (224 unit tests and 75 rules tests pass on v1.1). Manual smoke test: 10 cases passed on 2026-12-06 by MD NAFIS SADIK (TC-02, TC-24, TC-28, TC-31, TC-62, TC-63, TC-67, TC-68, TC-75, TC-79); all other manual and review cases show "Not run" until they are run and recorded here |
