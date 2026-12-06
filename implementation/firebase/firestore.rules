@@ -67,6 +67,12 @@ service cloud.firestore {
         && request.resource.data.startedBy == 'code'
         && request.resource.data.status == 'active'
         && redeemOk(uid, request.resource.data);
+      // Cancel: a Member may end their own active subscription. The end date can only get earlier.
+      allow update: if isOwner(uid)
+        && resource.data.status == 'active'
+        && request.resource.data.status == 'ended'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'endDate', 'updatedAt'])
+        && request.resource.data.endDate <= resource.data.endDate;
     }
     // The code is the document id. A Member can read only a code bound to their own account.
     match /redeemCodes/{code} {

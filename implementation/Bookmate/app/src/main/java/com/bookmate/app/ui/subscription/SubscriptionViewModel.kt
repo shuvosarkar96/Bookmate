@@ -23,6 +23,8 @@ data class SubscriptionUiState(
     val plan: Plan? = null,
     val status: SubscriptionStatus = SubscriptionStatus.NONE,
     val endDateText: String = "",
+    val confirmCancel: Boolean = false,
+    val isCancelling: Boolean = false,
     @StringRes val errorRes: Int? = null
 )
 
@@ -59,6 +61,30 @@ class SubscriptionViewModel @Inject constructor(
                     errorRes = if (planResult.getOrNull() == null) failureMessageRes() else null
                 )
             }
+        }
+    }
+
+    fun onCancelClick() {
+        _uiState.update { it.copy(confirmCancel = true) }
+    }
+
+    fun onDismissCancel() {
+        _uiState.update { it.copy(confirmCancel = false) }
+    }
+
+    /** Ends the Member's own subscription, then reloads the status. */
+    fun onConfirmCancel() {
+        if (_uiState.value.isCancelling) return
+        _uiState.update { it.copy(confirmCancel = false, isCancelling = true, errorRes = null) }
+        viewModelScope.launch {
+            repository.cancelSubscription()
+                .onSuccess {
+                    _uiState.update { it.copy(isCancelling = false) }
+                    load()
+                }
+                .onFailure {
+                    _uiState.update { it.copy(isCancelling = false, errorRes = failureMessageRes()) }
+                }
         }
     }
 }

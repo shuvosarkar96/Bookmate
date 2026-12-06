@@ -115,6 +115,10 @@
     <string name="sub_status_expired">Expired on %1$s</string>
     <string name="sub_subscribe">Subscribe</string>
     <string name="sub_renew">Renew</string>
+    <string name="sub_cancel">Cancel subscription</string>
+    <string name="sub_cancel_title">Cancel your subscription?</string>
+    <string name="sub_cancel_text">Premium books and AI help stop right away. You can subscribe again later with a new redeem code.</string>
+    <string name="sub_cancel_keep">Keep Premium</string>
     <string name="checkout_title">Checkout</string>
     <string name="checkout_summary_title">Order summary</string>
     <string name="checkout_plan">Plan</string>

@@ -6,6 +6,7 @@ import com.bookmate.app.domain.model.RedeemError
 import com.bookmate.app.domain.model.RedeemException
 import com.bookmate.app.domain.model.Subscription
 import com.bookmate.app.domain.repository.SubscriptionRepository
+import com.bookmate.app.util.endSubscription
 import com.bookmate.app.util.isValidRedeemCode
 import com.bookmate.app.util.nextEndDate
 import com.bookmate.app.util.normalizeRedeemCode
@@ -132,6 +133,21 @@ class FirestoreSubscriptionRepository @Inject constructor(
                 CodeRequestResult.SENT
             }
         }
+    }
+
+    override suspend fun cancelSubscription(): Result<Subscription> = safeCall {
+        val uid = auth.currentUser?.uid ?: error("Not signed in")
+        val current = readSubscription(uid) ?: error("No subscription to cancel")
+        val ended = endSubscription(current)
+        // The rules accept this update only from active to ended, with an end date that is not later.
+        firestore.collection("subscriptions").document(uid).update(
+            mapOf(
+                "status" to ended.status,
+                "endDate" to Timestamp(Date(ended.endDate)),
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+        ).await()
+        ended
     }
 
     private suspend fun readSubscription(uid: String): Subscription? {

@@ -19,9 +19,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -63,6 +65,27 @@ fun SubscriptionScreen(
 
     val backLabel = stringResource(R.string.action_back)
     val plan = state.plan
+
+    if (state.confirmCancel) {
+        AlertDialog(
+            onDismissRequest = viewModel::onDismissCancel,
+            title = { Text(stringResource(R.string.sub_cancel_title)) },
+            text = { Text(stringResource(R.string.sub_cancel_text)) },
+            confirmButton = {
+                TextButton(onClick = viewModel::onConfirmCancel) {
+                    Text(
+                        text = stringResource(R.string.sub_cancel),
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::onDismissCancel) {
+                    Text(stringResource(R.string.sub_cancel_keep))
+                }
+            }
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -155,6 +178,26 @@ fun SubscriptionScreen(
                         onClick = onSubscribe,
                         enabled = true
                     )
+                    state.errorRes?.let {
+                        Text(
+                            text = stringResource(it),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                    }
+                    if (state.status == SubscriptionStatus.ACTIVE) {
+                        TextButton(
+                            onClick = viewModel::onCancelClick,
+                            enabled = !state.isCancelling,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = stringResource(R.string.sub_cancel),
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
                 }
             }
         }
