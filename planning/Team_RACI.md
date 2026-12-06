@@ -12,8 +12,8 @@ Team: Sarkar Shuvo, Karmaker Sudipta, Sadik Md Nafis. State: after release tag v
 |---|---|---|---|---|
 | 1 | Product scope | A/R | C | C |
 | 2 | Architecture | A/R | C | I |
-| 3 | SRS and RTM | C | R | A/R |
-| 4 | Design documents | C | R | A |
+| 3 | SRS and RTM | R | R | A/R |
+| 4 | Design documents | R | R | A |
 | 5 | Firestore data model and security rules | C | A/R | I |
 | 6 | Firebase project, access, google-services.json, App Check | A | R | I |
 | 7 | Seed tool and demo data (9 full-text books, 4 accounts) | I | A/R | C |
@@ -35,4 +35,5 @@ Team: Sarkar Shuvo, Karmaker Sudipta, Sadik Md Nafis. State: after release tag v
 
 ## 4. Notes
 - The owner (A) in rows 1, 2, 4, 6, 9 and 15 is an assumption from the roles above. The team should confirm it.
+- Rows 3 and 4: Shuvo is marked R because the git history shows he first wrote the RTM, System Architecture, AI Integration Design and Sequence Diagrams. Row 4 owner: the Staffing Plan says Shuvo leads design, but A is Nafis; the team decides.
 - Numbers of automated tests (224 unit, 75 rules) are from the v1.1 clean-clone check (see evidence/).
