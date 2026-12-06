@@ -34,6 +34,6 @@ Team: Sarkar Shuvo, Karmaker Sudipta, Sadik Md Nafis. State: after release tag v
 - **Sadik Md Nafis (QA and documents):** owns the Test Plan, runs manual and system tests, writes bug reports, updates RTM results, checks format and consistency of documents. Source: Staffing Plan, Test Plan, Project Standards.
 
 ## 4. Notes
-- The owner (A) in rows 1, 2, 4, 6, 9 and 15 is an assumption from the roles above. The team should confirm it.
-- Rows 3 and 4: Shuvo is marked R because the git history shows he first wrote the RTM, System Architecture, AI Integration Design and Sequence Diagrams. Row 4 owner: the Staffing Plan says Shuvo leads design, but A is Nafis; the team decides.
+- The owner (A) in rows 1, 2, 4, 6, 9 and 15 was confirmed by all three members on 2026-12-06.
+- Rows 3 and 4: Shuvo is marked R because the git history shows he first wrote the RTM, System Architecture, AI Integration Design and Sequence Diagrams. Row 4 owner (Nafis) was confirmed by the team.
 - Numbers of automated tests (224 unit, 75 rules) are from the v1.1 clean-clone check (see evidence/).
