@@ -21,10 +21,10 @@ October 12, 2026 to around mid-December 2026 (about 9 weeks in total).
 - Leads the SRS and Design documents.
 
 ### Karmaker Sudipta — Backend and Data Developer
-- Designs the database and data structure (users, books, borrowing, reservations).
+- Designs the database and data structure (users, books, subscriptions, redeem codes).
 - Connects the app to book data sources (Google Books API, Open Library API).
 - Prepares public-domain book text (Project Gutenberg) and splits it into chapters for the AI features.
-- Builds the borrow/reserve logic and data handling.
+- Builds the subscription and redeem-code logic and data handling.
 - Co-develops app features with the lead.
 
 ### Sadik Md Nafis — QA and Documentation Lead

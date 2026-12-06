@@ -66,7 +66,7 @@ Example: `feat: add book search screen`
 |---|---|---|
 | Classes, objects, Composable functions | PascalCase | `BookCard`, `SearchScreen` |
 | Functions, variables | camelCase | `loadBooks`, `bookList` |
-| Constants | UPPER_SNAKE_CASE | `MAX_BORROW_DAYS` |
+| Constants | UPPER_SNAKE_CASE | `DAILY_AI_LIMIT` |
 | Packages | lowercase | `com.bookmate.app.ui` |
 | Resource files and IDs | snake_case | `ic_book_cover`, `strings.xml` |
 

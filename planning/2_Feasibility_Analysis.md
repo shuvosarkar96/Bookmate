@@ -3,7 +3,7 @@
 ## 1. Technical Feasibility
 
 **Familiarity with the application**
-The team is building a mobile library app. Library functions (search, borrow, reserve) are well understood and have clear, common patterns. The AI features (recommendation, book summary chatbot) are newer to the team.
+The team is building a mobile library app. Library functions (search, free and Premium reading) are well understood and have clear, common patterns. The AI features (recommendation, book summary chatbot) are newer to the team.
 
 **Familiarity with technology**
 | Technology | Purpose | Assessment |
@@ -15,7 +15,7 @@ The team is building a mobile library app. Library functions (search, borrow, re
 | Project Gutenberg | Public-domain book text | Free and legal to use |
 
 **Project size**
-Medium for a student team. Main modules: user account, book catalog and search, borrowing, AI recommendation, AI summary chatbot, barcode scan. The size is controlled by limiting full-text summaries to a small set (about 5-10) of public-domain books.
+Medium for a student team. Main modules: user account, book catalog and search, subscription, AI recommendation, AI summary chatbot, barcode scan. The size is controlled by limiting full-text summaries to a small set (about 5-10) of public-domain books.
 
 **Compatibility**
 The app targets Android only. It connects to external APIs over the internet. No integration with an existing university library system is planned.
@@ -52,7 +52,7 @@ Not applicable for the semester project. If the app were deployed for real use, 
 |---|---|
 | Course instructor (sponsor) | Project meets course requirements and SE process |
 | Development team | Complete the project and learn |
-| Library users (students) | Easy book search, borrowing, and summaries |
+| Library users (students) | Easy book search, reading, and summaries |
 | Librarian / library staff | Fewer routine questions (benefit if deployed) |
 
 **Fit with the course**
