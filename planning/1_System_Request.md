@@ -9,16 +9,16 @@
 | **Date** | October 2026 |
 
 ## 1. Business Need
-Students and library users often struggle to find suitable books quickly, and reading a whole book just to decide whether it is useful takes a lot of time. Traditional library systems offer only basic search and borrowing. They do not guide users toward books they may like, and they do not help users understand book content quickly.
+Students and library users often struggle to find suitable books quickly, and reading a whole book just to decide whether it is useful takes a lot of time. Traditional library systems offer only basic search and catalog access. They do not guide users toward books they may like, and they do not help users understand book content quickly.
 
-Bookmate is a mobile library application that combines normal library services with AI support. It helps users find books, manage borrowing, and get AI-generated summaries of books, so that they can decide and learn faster.
+Bookmate is a mobile library application that combines normal library services with AI support. It helps users find books, read free and Premium books, and get AI-generated summaries of books, so that they can decide and learn faster.
 
 ## 2. Business Requirements
 The system should allow users to:
 1. Register, log in, and manage a profile.
 2. Search and browse books by title, author, and genre.
 3. View book details and availability.
-4. Borrow and reserve books, and view their borrowed books with due dates.
+4. Read Free books and, with a subscription, Premium books.
 5. Scan a book's ISBN barcode to find the book.
 6. Get book recommendations from an AI assistant.
 7. Ask an AI chatbot for a summary of a whole book, a chapter, or a page range, and ask follow-up questions about it.
